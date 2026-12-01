@@ -191,6 +191,7 @@ legend{padding:0;margin-bottom:6px}
 .chip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--edge);border-radius:12px;padding:6px 6px 6px 12px}
 .chip b{margin-right:auto;overflow-wrap:anywhere}
 .chip small{color:var(--mut);font-size:14px}
+.durv{min-height:44px;display:flex;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
 .lastv{font-size:15px;line-height:1.45;margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--soft2)}
 .due{color:var(--red);font-weight:700}
 .sug{list-style:none;margin:6px 0 0;padding:4px;display:grid;gap:2px;border:1px solid var(--line);border-radius:12px}
@@ -274,8 +275,12 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;m
     </div>
     <div class="row3">
       <div class="f"><label for="apDate" data-t="date">Date</label><input id="apDate" type="date"></div>
-      <div class="f"><label for="apTime" data-t="timeSlot">Time slot</label><select id="apTime"></select><input id="apTimeOther" type="time" step="300" data-ta="exactTime" aria-label="Exact start time" hidden></div>
-      <div class="f"><label for="apLen" data-t="length">Length</label><select id="apLen"></select></div>
+      <div class="f"><label for="apTime" data-t="timeSlot">Time slot</label><select id="apTime"></select></div>
+    </div>
+    <div class="row3">
+      <div class="f"><label for="apStart" data-t="apStart">Start</label><input id="apStart" type="time" step="60"></div>
+      <div class="f"><label for="apEnd" data-t="apEnd">End</label><input id="apEnd" type="time" step="60"></div>
+      <div class="f"><span class="lab" data-t="length">Length</span><p class="durv" id="apDur" aria-live="polite"></p></div>
     </div>
     <p class="warn" id="apWarn" hidden></p>
     <fieldset><legend class="lab" data-t="status">Status</legend><div class="seg" id="apStatus">
@@ -404,7 +409,7 @@ const I={en:{
 title:'Client Book',brand:'Client book',sections:'Sections',tabCal:'Calendar',tabCli:'Clients',newAppt:'New appointment',newClient:'New client',settings:'Settings',language:'Language',
 prevMonth:'Previous month',nextMonth:'Next month',prevDay:'Previous day',nextDay:'Next day',close:'Close',keyUp:'coming up',keyPast:'past',today:'Today',today_l:'today',yesterday:'yesterday',tomorrow:'tomorrow',
 inSpan:s=>`in ${s}`,spanAgo:s=>`${s} ago`,upH:'Coming up',searchL:'Search clients',searchPh:'Search name, number, phone or notes',sort:'Sort',sortName:'Name',sortId:'Number',sortRecent:'Latest visit',sortSince:'Longest since last visit',
-client:'Client',change:'Change',apQph:'Type a name or a number',date:'Date',timeSlot:'Time slot',exactTime:'Exact start time',length:'Length',status:'Status',
+client:'Client',change:'Change',apQph:'Type a name or a number',date:'Date',timeSlot:'Time slot',apStart:'Start',apEnd:'End',length:'Length',errEnd:'The end time has to be after the start time.',freeUntil:t=>`Free until ${t}`,freeFrom:t=>`Free from ${t}`,status:'Status',
 st_booked:'Booked',st_done:'Done',st_noshow:'No-show',st_cancelled:'Cancelled',visitNotes:'Notes for this visit',visitPh:'What was done, what to remember next time',cancel:'Cancel',save:'Save',del:'Delete',
 willBe:'This client will be',willBe2:'. Numbers are given out automatically and never reused.',fullName:'Full name',phone:'Phone',email:'Email',firstNote:'First note (optional)',firstNotePh:'Anything worth remembering about them',saveClient:'Save client',saveBook:'Save and book',saveAnyway:'Save anyway',
 workHours:'Working hours',dayStarts:'Day starts',dayEnds:'Day ends',eachSlot:'Each time slot',workDays:'Working days',saveSettings:'Save settings',yourData:'Your data',dlBackup:'Download backup',csvBtn:'Client list (.csv)',copyBtn:'Copy backup',
@@ -427,7 +432,7 @@ addNote:'Add note',noNotes:'No notes yet.',appts:'Appointments',bookAppt:'Book a
 delConfirm:(n,c)=>`Delete ${n} and their ${c} ${PL(c,'appointment','appointments')}?`,keep:'Keep',delClient:'Delete client',
 apEdit:'Appointment',tapAgain:'Tap again to delete',newClientNote:'new client',firstFor:f=>`First visit for ${f}.`,
 prevLine:(p,d,a,g,v)=>`${p?'Previous visit':'Previous booking'}: ${d} (${a}). This one is ${g===0?'on the same day':`${span(g)} later`}${v?`; usually every ${span(v)}`:''}.`,
-addNew:v=>`+ Add “${v}” as a new client`,noClientsType:'No clients yet. Type a name to add one.',taken:n=>` (taken: ${n})`,otherTime:'Other time…',
+addNew:v=>`+ Add “${v}” as a new client`,noClientsType:'No clients yet. Type a name to add one.',taken:n=>` (taken: ${n})`,otherTime:'Exact time below',
 overlap:l=>`Overlaps with ${l}.`,at:(n,t)=>`${n} at ${t}`,and:' and ',notWorkDay:w=>`${w} is not one of your working days.`,outside:(s,e)=>`This runs outside your working hours (${s}–${e}).`,
 errChoose:'Choose a client first.',errDate:'Pick a date.',errTime:'Pick a time.',apptDeleted:n=>`Deleted ${n}'s appointment.`,addedAs:(n,i)=>`${n} added as ${i}.`,
 toastBooked:(n,d,t)=>`Booked ${n} on ${d} at ${t}.`,toastAdded:(n,d,t)=>`Added ${n} on ${d} at ${t}.`,apptSaved:'Appointment saved.',
@@ -444,7 +449,7 @@ notBackup:"That doesn't look like a Client book backup.",restoringC:n=>`Restorin
 title:'Ατζέντα πελατών',brand:'Ατζέντα πελατών',sections:'Ενότητες',tabCal:'Ημερολόγιο',tabCli:'Πελάτες',newAppt:'Νέο ραντεβού',newClient:'Νέος πελάτης',settings:'Ρυθμίσεις',language:'Γλώσσα',
 prevMonth:'Προηγούμενος μήνας',nextMonth:'Επόμενος μήνας',prevDay:'Προηγούμενη μέρα',nextDay:'Επόμενη μέρα',close:'Κλείσιμο',keyUp:'επόμενα',keyPast:'παλιά',today:'Σήμερα',today_l:'σήμερα',yesterday:'χθες',tomorrow:'αύριο',
 inSpan:s=>`σε ${s}`,spanAgo:s=>`πριν από ${s}`,upH:'Επόμενα ραντεβού',searchL:'Αναζήτηση πελατών',searchPh:'Όνομα, αριθμός, τηλέφωνο…',sort:'Ταξινόμηση',sortName:'Όνομα',sortId:'Αριθμός',sortRecent:'Πιο πρόσφατη επίσκεψη',sortSince:'Μεγαλύτερη απουσία',
-client:'Πελάτης',change:'Αλλαγή',apQph:'Γράψτε όνομα ή αριθμό',date:'Ημερομηνία',timeSlot:'Ώρα',exactTime:'Ακριβής ώρα έναρξης',length:'Διάρκεια',status:'Κατάσταση',
+client:'Πελάτης',change:'Αλλαγή',apQph:'Γράψτε όνομα ή αριθμό',date:'Ημερομηνία',timeSlot:'Θέση ραντεβού',apStart:'Έναρξη',apEnd:'Λήξη',length:'Διάρκεια',errEnd:'Η ώρα λήξης πρέπει να είναι μετά την ώρα έναρξης.',freeUntil:t=>`Ελεύθερο έως ${t}`,freeFrom:t=>`Ελεύθερο από ${t}`,status:'Κατάσταση',
 st_booked:'Κλεισμένο',st_done:'Έγινε',st_noshow:'Δεν ήρθε',st_cancelled:'Ακυρώθηκε',visitNotes:'Σημειώσεις επίσκεψης',visitPh:'Τι έγινε, τι να θυμάστε την επόμενη φορά',cancel:'Άκυρο',save:'Αποθήκευση',del:'Διαγραφή',
 willBe:'Ο πελάτης θα πάρει τον αριθμό',willBe2:'. Οι αριθμοί δίνονται αυτόματα και δεν ξαναχρησιμοποιούνται ποτέ.',fullName:'Ονοματεπώνυμο',phone:'Τηλέφωνο',email:'Email',firstNote:'Πρώτη σημείωση (προαιρετικά)',firstNotePh:'Ό,τι αξίζει να θυμάστε',saveClient:'Αποθήκευση πελάτη',saveBook:'Αποθήκευση και κράτηση',saveAnyway:'Αποθήκευση ούτως ή άλλως',
 workHours:'Ωράριο',dayStarts:'Έναρξη',dayEnds:'Λήξη',eachSlot:'Διάρκεια θέσης ραντεβού',workDays:'Εργάσιμες μέρες',saveSettings:'Αποθήκευση ρυθμίσεων',yourData:'Τα δεδομένα σας',dlBackup:'Λήψη αντιγράφου ασφαλείας',csvBtn:'Λίστα πελατών (.csv)',copyBtn:'Αντιγραφή ως κείμενο',
@@ -467,7 +472,7 @@ addNote:'Προσθήκη σημείωσης',noNotes:'Δεν υπάρχουν �
 delConfirm:(n,c)=>`Να διαγραφεί ο πελάτης ${n} μαζί με ${c} ραντεβού;`,keep:'Άκυρο',delClient:'Διαγραφή πελάτη',
 apEdit:'Ραντεβού',tapAgain:'Πατήστε ξανά για διαγραφή',newClientNote:'νέος πελάτης',firstFor:()=>'Πρώτη επίσκεψη αυτού του πελάτη.',
 prevLine:(p,d,a,g,v)=>`${p?'Προηγούμενη επίσκεψη':'Προηγούμενο ραντεβού'}: ${d} (${a}). Αυτό είναι ${g===0?'την ίδια μέρα':`${span(g)} μετά`}${v?` · συνήθως κάθε ${span(v)}`:''}.`,
-addNew:v=>`+ Προσθήκη «${v}» ως νέου πελάτη`,noClientsType:'Δεν υπάρχουν ακόμα πελάτες. Γράψτε ένα όνομα για να προσθέσετε.',taken:n=>` (κλεισμένη: ${n})`,otherTime:'Άλλη ώρα…',
+addNew:v=>`+ Προσθήκη «${v}» ως νέου πελάτη`,noClientsType:'Δεν υπάρχουν ακόμα πελάτες. Γράψτε ένα όνομα για να προσθέσετε.',taken:n=>` (κλεισμένη: ${n})`,otherTime:'Ακριβής ώρα παρακάτω',
 overlap:l=>`Συμπίπτει με ${l}.`,at:(n,t)=>`${n} στις ${t}`,and:' και ',notWorkDay:w=>`Η μέρα (${w}) δεν είναι εργάσιμη για εσάς.`,outside:(s,e)=>`Είναι εκτός ωραρίου (${s}–${e}).`,
 errChoose:'Διαλέξτε πρώτα πελάτη.',errDate:'Διαλέξτε ημερομηνία.',errTime:'Διαλέξτε ώρα.',apptDeleted:n=>`Το ραντεβού διαγράφηκε (${n}).`,addedAs:(n,i)=>`${n}: προστέθηκε ως ${i}.`,
 toastBooked:(n,d,t)=>`Κλείστηκε ραντεβού: ${n}, ${d} στις ${t}.`,toastAdded:(n,d,t)=>`Καταχωρίστηκε επίσκεψη: ${n}, ${d} στις ${t}.`,apptSaved:'Το ραντεβού αποθηκεύτηκε.',
@@ -587,9 +592,11 @@ function renderDay(){const d=pd(sel),t=today(),s=cfg(),list=apptsOn(sel),block=l
   let free=0,h='';
   for(const m of times){const starting=list.filter(a=>mins(a.start)===m),cover=block.find(a=>mins(a.start)<m&&m<mins(a.start)+len(a));
     let cell=starting.map(card).join('');
-    if(!starting.some(a=>a.status!=='cancelled')){
-      if(cover)cell+=`<button class="cont" id="co-${m}" data-appt="${esc(cover.id)}">${esc(tx('until',cname(cover.clientId),hm(mins(cover.start)+len(cover))))}</button>`;
-      else{free++;cell+=`<button id="s-${m}" class="free" data-slot="${m}" aria-label="${esc(tx('bookAria',hm(m)))}"><span>${esc(tx('free'))}</span><b>${esc(tx('plusBook'))}</b></button>`}}
+    if(!starting.some(a=>a.status!=='cancelled')){const k=s.slot,nextIn=block.map(a=>mins(a.start)).filter(x=>x>m&&x<m+k)[0],
+        fb=(at,label)=>`<button id="s-${at}" class="free" data-slot="${at}" aria-label="${esc(tx('bookAria',hm(at)))}"><span>${esc(label)}</span><b>${esc(tx('plusBook'))}</b></button>`;
+      if(cover){const ce=mins(cover.start)+len(cover);cell+=`<button class="cont" id="co-${m}" data-appt="${esc(cover.id)}">${esc(tx('until',cname(cover.clientId),hm(ce)))}</button>`;
+        if(ce<m+k&&!times.includes(ce)&&!block.some(a=>a!==cover&&mins(a.start)<=ce&&ce<mins(a.start)+len(a))){free++;cell+=fb(ce,tx('freeFrom',hm(ce)))}}
+      else{free++;cell+=fb(m,nextIn!=null?tx('freeUntil',hm(nextIn)):tx('free'))}}
     h+=`<li class="${m===nowRow?'now':''}"><time><span>${hm(m)}</span></time><div class="cell">${cell}</div></li>`}
   byId('slots').innerHTML=h||`<li class="empty">${esc(tx('noSlots'))}</li>`;
   byId('dayTitle').textContent=fLong(d);
@@ -644,10 +651,11 @@ function firstFree(date){const k=cfg().slot,bl=apptsOn(date).filter(a=>a.status!
   const f=sl.find(m=>m>=nm&&!bl.some(a=>mins(a.start)<m+k&&m<mins(a.start)+len(a)));return hm(f??sl[0]??540)}
 function openAppt(o){const s=st();
   if(o.id&&s.appts[o.id])ed={...s.appts[o.id],isNew:false};
-  else{const date=o.date||sel;ed={id:null,isNew:true,clientId:o.clientId||'',newName:'',date,start:o.start||firstFree(date),mins:cfg().slot,status:'booked',note:''};ed.status=started(ed)?'done':'booked'}
+  else{const date=o.date||sel,start=o.start||firstFree(date),st0=mins(start),k=cfg().slot,nx=apptsOn(date).filter(a=>a.status!=='cancelled').map(a=>mins(a.start)).filter(x=>x>st0)[0];
+    ed={id:null,isNew:true,clientId:o.clientId||'',newName:'',date,start,mins:nx!=null&&nx-st0<k?nx-st0:Math.min(k,1440-st0),status:'booked',note:''};ed.status=started(ed)?'done':'booked'}
   stTouched=!ed.isNew;delArm=false;busy=false;
   byId('apTitle').textContent=ed.isNew?tx('newAppt'):tx('apEdit');byId('apDate').value=ed.date;byId('apNote').value=ed.note||'';byId('apQ').value='';
-  byId('apDel').hidden=ed.isNew;byId('apDel').textContent=tx('del');byId('apErr').hidden=true;byId('apTimeOther').hidden=true;
+  byId('apDel').hidden=ed.isNew;byId('apDel').textContent=tx('del');byId('apErr').hidden=true;
   fillWho();fillTimes();setStatus(ed.status);warn();dA.showModal();if(!ed.clientId&&!ed.newName)byId('apQ').focus()}
 function fillWho(){const c=st().clients[ed.clientId],has=!!(c||ed.newName);byId('apChip').hidden=!has;byId('apQwrap').hidden=has;
   if(has){byId('apChipId').textContent=c?fid(c.no):fid(guessNo());byId('apChipName').textContent=c?c.name:ed.newName;byId('apChipNote').textContent=c?'':tx('newClientNote')}else sug();lastInfo()}
@@ -662,11 +670,9 @@ function sug(){const v=byId('apQ').value,qq=norm(v),S2=stats(),all=Object.values
   let h=list.map(c=>`<li><button type="button" data-pick="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span>${esc(c.name)}${c.phone?` · ${esc(c.phone)}`:''}</span></button></li>`).join('');
   if(v.trim()&&!/^#?\d+$/.test(qq)&&!all.some(c=>norm(c.name)===qq))h+=`<li><button type="button" class="new" data-newname="1">${esc(tx('addNew',v.trim()))}</button></li>`;
   byId('apSug').innerHTML=h||`<li class="muted">${esc(tx('noClientsType'))}</li>`}
-function fillTimes(){const k=cfg().slot,others=apptsOn(ed.date).filter(a=>a.id!==ed.id&&a.status!=='cancelled');
-  const times=[...new Set([...slotsFor(),mins(ed.start)])].sort((a,b)=>a-b);
-  byId('apTime').innerHTML=times.map(m=>{const t=others.find(a=>mins(a.start)<=m&&m<mins(a.start)+len(a));return `<option value="${hm(m)}"${hm(m)===ed.start?' selected':''}>${hm(m)}${t?esc(tx('taken',cname(t.clientId))):''}</option>`}).join('')+`<option value="other">${esc(tx('otherTime'))}</option>`;
-  const lens=[];for(let i=1;i<=8&&k*i<=480;i++)lens.push(k*i);if(!lens.includes(+ed.mins))lens.push(+ed.mins);lens.sort((a,b)=>a-b);
-  byId('apLen').innerHTML=lens.map(m=>`<option value="${m}"${m===+ed.mins?' selected':''}>${dur(m)}</option>`).join('')}
+function fillTimes(){const k=cfg().slot,others=apptsOn(ed.date).filter(a=>a.id!==ed.id&&a.status!=='cancelled'),sl=slotsFor(),cur=mins(ed.start),on=sl.includes(cur),ae=document.activeElement;
+  byId('apTime').innerHTML=(on?'':`<option value="" selected disabled>${esc(tx('otherTime'))}</option>`)+sl.map(m=>{const t=others.find(a=>mins(a.start)<m+k&&m<mins(a.start)+len(a));return `<option value="${hm(m)}"${m===cur?' selected':''}>${hm(m)}${t?esc(tx('taken',cname(t.clientId))):''}</option>`}).join('');
+  if(ae!==byId('apStart'))byId('apStart').value=ed.start;if(ae!==byId('apEnd'))byId('apEnd').value=hm(Math.min(1439,cur+(+ed.mins||k)));byId('apDur').textContent=dur(+ed.mins||k)}
 function setStatus(s){const r=byId('st-'+s)||byId('st-booked');r.checked=true}
 function autoStatus(){if(stTouched||!ed.isNew)return;ed.status=started(ed)?'done':'booked';setStatus(ed.status)}
 function warn(){const s=cfg(),a=mins(ed.start),b=a+(+ed.mins||s.slot),msgs=[];
@@ -680,9 +686,11 @@ byId('apQ').addEventListener('input',sug);
 byId('apQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#apSug button');b&&b.click()}});
 byId('apChange').addEventListener('click',()=>{ed.clientId='';ed.newName='';fillWho();byId('apQ').focus()});
 byId('apDate').addEventListener('change',e=>{if(!DATE.test(e.target.value))return;ed.date=e.target.value;autoStatus();fillTimes();warn();lastInfo()});
-byId('apTime').addEventListener('change',e=>{const v=e.target.value,o=byId('apTimeOther');if(v==='other'){o.hidden=false;o.value=ed.start;o.focus();return}o.hidden=true;ed.start=v;autoStatus();warn();lastInfo()});
-byId('apTimeOther').addEventListener('change',e=>{if(TIME.test(e.target.value)){ed.start=e.target.value;autoStatus();warn();lastInfo()}});
-byId('apLen').addEventListener('change',e=>{ed.mins=+e.target.value;warn()});
+function setStart(v){if(!TIME.test(v))return;ed.start=v;if(mins(v)+(+ed.mins)>1440)ed.mins=1440-mins(v);showErr('apErr','');autoStatus();fillTimes();warn();lastInfo()}
+function setEnd(v){if(!TIME.test(v))return;const m=mins(v)-mins(ed.start);if(m>0){ed.mins=m;showErr('apErr','');byId('apDur').textContent=dur(m);fillTimes();warn()}else showErr('apErr',tx('errEnd'))}
+byId('apTime').addEventListener('change',e=>setStart(e.target.value));
+byId('apStart').addEventListener('change',e=>setStart(e.target.value));
+byId('apEnd').addEventListener('change',e=>setEnd(e.target.value));
 byId('apStatus').addEventListener('change',e=>{ed.status=e.target.value;stTouched=true;warn()});
 byId('apDel').addEventListener('click',()=>{if(!delArm){delArm=true;byId('apDel').textContent=tx('tapAgain');return}
   const a=st().appts[ed.id];dA.close();if(!a)return;dropAppt(a.id);render();toast(tx('apptDeleted',cname(a.clientId)),()=>{putAppt(a);render()})});
@@ -690,7 +698,9 @@ byId('apForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)re
   if(!ed.clientId&&!ed.newName){const v=byId('apQ').value.trim();if(!v){showErr('apErr',tx('errChoose'));byId('apQ').focus();return}
     const ex=Object.values(st().clients).find(c=>norm(c.name)===norm(v));if(ex)ed.clientId=ex.id;else ed.newName=v}
   if(!DATE.test(ed.date)){showErr('apErr',tx('errDate'));return}
+  {const sv=byId('apStart').value,ev=byId('apEnd').value;if(TIME.test(sv))ed.start=sv;if(TIME.test(ev)){const m=mins(ev)-mins(ed.start);if(m>0)ed.mins=m}}
   if(!TIME.test(ed.start)){showErr('apErr',tx('errTime'));return}
+  if(!(+ed.mins>0)||mins(ed.start)+(+ed.mins)>1440||mins(byId('apEnd').value||'00:00')<=mins(ed.start)){showErr('apErr',tx('errEnd'));return}
   busy=true;let clientId=ed.clientId,made=null;
   if(!clientId){made=await createClient({name:ed.newName});clientId=made.id}
   const now=new Date().toISOString(),a={id:ed.id||'a'+rid(),clientId,date:ed.date,start:ed.start,mins:+ed.mins||cfg().slot,status:ed.status,note:byId('apNote').value.trim(),createdAt:ed.createdAt||now,updatedAt:now};
