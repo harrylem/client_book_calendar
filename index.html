@@ -143,6 +143,7 @@ main{padding-block:24px 72px}
 .badge{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:17px;line-height:1.35;background:var(--hi);color:var(--hiink);border-radius:6px;padding:0 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .back{margin-bottom:14px}
 .dh{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:20px}
+.dh>div{flex:1 1 280px}
 .bigid{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:40px;line-height:1;background:var(--hi);color:var(--hiink);padding:6px 12px;border-radius:8px;white-space:nowrap}
 .dh h2{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}
 .dh p{color:var(--mut);margin-top:6px}
@@ -185,6 +186,8 @@ legend{padding:0;margin-bottom:6px}
 .chip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--edge);border-radius:12px;padding:6px 6px 6px 12px}
 .chip b{margin-right:auto;overflow-wrap:anywhere}
 .chip small{color:var(--mut);font-size:14px}
+.lastv{font-size:15px;line-height:1.45;margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--soft2)}
+.due{color:var(--red);font-weight:700}
 .sug{list-style:none;margin:6px 0 0;padding:4px;display:grid;gap:2px;border:1px solid var(--line);border-radius:12px}
 .sug button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;border-radius:8px;min-height:44px;padding:0 10px}
 .sug button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -248,7 +251,7 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;m
     <div class="list">
       <label for="q" class="sr">Search clients</label>
       <input id="q" type="search" placeholder="Search name, number, phone or notes" autocomplete="off">
-      <div class="lt"><span id="cliCount"></span><label for="sort">Sort <select id="sort"><option value="name">Name</option><option value="id">Number</option><option value="recent">Latest visit</option></select></label></div>
+      <div class="lt"><span id="cliCount"></span><label for="sort">Sort <select id="sort"><option value="name">Name</option><option value="id">Number</option><option value="recent">Latest visit</option><option value="since">Longest since last visit</option></select></label></div>
       <ul class="cl" id="clientList"></ul>
     </div>
     <div class="detail" id="detail"></div>
@@ -262,6 +265,7 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;m
       <span class="lab" id="apWhoL">Client</span>
       <div class="chip" id="apChip" hidden><span class="badge" id="apChipId"></span><b id="apChipName"></b><small id="apChipNote"></small><button type="button" class="btn sm" id="apChange">Change</button></div>
       <div id="apQwrap"><input id="apQ" type="text" placeholder="Type a name or a number" autocomplete="off" aria-labelledby="apWhoL"><ul class="sug" id="apSug"></ul></div>
+      <p class="lastv" id="apLast" aria-live="polite" hidden></p>
     </div>
     <div class="row3">
       <div class="f"><label for="apDate">Date</label><input id="apDate" type="date"></div>
@@ -372,9 +376,17 @@ const apptsOn=d=>Object.values(st().appts).filter(a=>a.date===d).sort((x,y)=>min
 const cname=id=>{const c=st().clients[id];return c?c.name:'Unknown client'};
 const started=a=>{const t=today();return a.date<t||(a.date===t&&mins(a.start)<=nowMin())};
 
-function stats(){const o={};for(const a of Object.values(st().appts)){if(a.status==='cancelled')continue;const s=o[a.clientId]||(o[a.clientId]={visits:0,first:'',last:'',next:''});
-  if(started(a)){if(a.status!=='noshow'){s.visits++;if(!s.last||a.date>s.last)s.last=a.date;if(!s.first||a.date<s.first)s.first=a.date}}
-  else if(a.status==='booked'){const k=a.date+' '+a.start;if(!s.next||k<s.next)s.next=k}}return o}
+function stats(){const o={};for(const a of Object.values(st().appts)){if(a.status==='cancelled')continue;const s=o[a.clientId]||(o[a.clientId]={visits:0,first:'',last:'',next:'',dates:[]});
+  if(started(a)){if(a.status!=='noshow'){s.visits++;s.dates.push(a.date);if(!s.last||a.date>s.last)s.last=a.date;if(!s.first||a.date<s.first)s.first=a.date}}
+  else if(a.status==='booked'){const k=a.date+' '+a.start;if(!s.next||k<s.next)s.next=k}}
+  const t=today();for(const id in o){const s=o[id],u=[...new Set(s.dates)].sort();s.avg=u.length>1?Math.max(1,Math.round(dd(u[0],u[u.length-1])/(u.length-1))):0;
+    s.since=s.last?dd(s.last,t):null;s.due=!!(s.avg&&!s.next&&s.since>=s.avg)}return o}
+const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const span=n=>{n=Math.abs(n);if(n<14)return`${n} day${n===1?'':'s'}`;if(n<60){const w=Math.round(n/7);return`${w} week${w===1?'':'s'}`}
+  if(n<365){const m=Math.round(n/30.44);return`${m} month${m===1?'':'s'}`}const y=Math.round(n/365.25*10)/10;return`${y} year${y===1?'':'s'}`};
+const ago=d=>{const n=dd(d,today());return n===0?'today':n===1?'yesterday':n===-1?'tomorrow':n<0?`in ${span(n)}`:`${span(n)} ago`};
+function gapsFor(cid){const v=Object.values(st().appts).filter(a=>a.clientId===cid&&started(a)&&a.status!=='cancelled'&&a.status!=='noshow').sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start)),g={};
+  v.forEach((a,i)=>{g[a.id]=i?dd(v[i-1].date,a.date):-1});return g}
 function matches(c,qq){if(!qq)return true;const n=qq.replace(/^#/,'');if(/^\d+$/.test(n)&&+n===+c.no)return true;
   if(norm([c.name,fid(c.no),c.phone,c.email,...(c.notes||[]).map(x=>x.text)].join(' ')).includes(qq))return true;
   const dq=digits(qq);return dq.length>=3&&digits(c.phone).includes(dq)}
@@ -492,26 +504,28 @@ function renderUpcoming(){const t=today(),n=nowMin();
   byId('upcoming').innerHTML=up.length?up.map(a=>`<li><button id="up-${esc(a.id)}" data-goto="${esc(a.date)}"><span class="when">${esc(a.date===t?'Today':fShort(a.date))} · ${esc(a.start)}</span><span class="who">${esc(cname(a.clientId))}</span></button></li>`).join(''):'<li class="muted">Nothing booked ahead yet.</li>'}
 
 function renderClients(){const s=st(),S2=stats(),qq=norm(q),all=Object.values(s.clients);
-  const sorters={name:(a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}),id:(a,b)=>a.no-b.no,recent:(a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||'')||a.no-b.no};
+  const sorters={name:(a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}),id:(a,b)=>a.no-b.no,recent:(a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||'')||a.no-b.no,
+    since:(a,b)=>((S2[a.id]||{}).last||'9999').localeCompare((S2[b.id]||{}).last||'9999')||a.no-b.no};
   const list=all.filter(c=>matches(c,qq)).sort(sorters[sortBy]||sorters.name);
   if(cid&&!s.clients[cid]){cid=null;showDetail=false}
   if(!cid&&list.length&&!narrow())cid=list[0].id;
   byId('cliCount').textContent=qq?`${list.length} of ${all.length}`:`${all.length} client${all.length===1?'':'s'}`;
-  byId('clientList').innerHTML=list.map(c=>{const x=S2[c.id]||{},sub=[x.last?`Last visit ${fDM(x.last)}`:'No visits yet',x.next?`next ${fDM(x.next)}`:''].filter(Boolean).join(' · ');
-    return `<li><button id="li-${esc(c.id)}" class="ci${c.id===cid?' on':''}" data-client="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span><b>${esc(c.name)}</b><small>${esc(sub)}</small></span></button></li>`}).join('')
+  byId('clientList').innerHTML=list.map(c=>{const x=S2[c.id]||{},sub=[x.last?`Last visit ${fDM(x.last)} (${ago(x.last)})`:'No visits yet',x.next?`next ${fDM(x.next)}`:''].filter(Boolean).join(' · ');
+    return `<li><button id="li-${esc(c.id)}" class="ci${c.id===cid?' on':''}" data-client="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span><b>${esc(c.name)}</b><small>${esc(sub)}${x.due?' · <span class="due">due back</span>':''}</small></span></button></li>`}).join('')
     ||`<li class="muted">${qq?'No client matches that search.':'No clients yet.'}</li>`;
   byId('viewCli').classList.toggle('detailOpen',!!(cid&&showDetail));renderDetail(S2)}
 
-function arow(a){return `<li><button id="ar-${esc(a.id)}" class="arow ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="ad">${esc(fFull(a.date))}</span><span class="as">${a.status==='booked'?'Booked':`<em>${STATUS[a.status]||''}</em>`}</span><span class="at">${esc(a.start)} · ${esc(dur(len(a)))}</span>${a.note?`<span class="an">${esc(a.note)}</span>`:''}</button></li>`}
+function arow(a,extra){return `<li><button id="ar-${esc(a.id)}" class="arow ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="ad">${esc(fFull(a.date))}</span><span class="as">${a.status==='booked'?'Booked':`<em>${STATUS[a.status]||''}</em>`}</span><span class="at">${esc(a.start)} · ${esc(dur(len(a)))}${extra?` · ${esc(extra)}`:''}</span>${a.note?`<span class="an">${esc(a.note)}</span>`:''}</button></li>`}
 
 function renderDetail(S2){const el=byId('detail'),c=st().clients[cid];
   if(!c){el.innerHTML=Object.keys(st().clients).length?'<p class="muted">Pick a client to see their details.</p>':`<h2 style="font-size:32px;margin-bottom:10px">Your clients will live here</h2><p style="max-width:52ch;margin-bottom:16px">Add the people who've visited you before. Each one gets a number like #0001, so two people with the same name never get mixed up.</p><button class="btn pri" data-act="newClient">Add a client</button>`;return}
   const x=S2[c.id]||{visits:0},mine=Object.values(st().appts).filter(a=>a.clientId===c.id).sort((p,r)=>(r.date+r.start).localeCompare(p.date+p.start));
   const fut=mine.filter(a=>!started(a)).reverse(),past=mine.filter(a=>started(a)),first=c.name.split(' ')[0];
-  const meta=[x.first?`Client since ${fMY(x.first)}`:c.createdAt?`Added ${fDate(new Date(c.createdAt))}`:'',`${x.visits} visit${x.visits===1?'':'s'}`,x.last?`last ${fDM(x.last)}`:'',x.next?`next ${fShort(x.next)} at ${x.next.slice(11)}`:''].filter(Boolean).join(' · ');
+  const meta=[x.first?`Client since ${fMY(x.first)}`:c.createdAt?`Added ${fDate(new Date(c.createdAt))}`:'',`${x.visits} visit${x.visits===1?'':'s'}`,x.last?`last ${fDM(x.last)} (${ago(x.last)})`:'',x.avg?`usually every ${span(x.avg)}`:'',x.next?`next ${fShort(x.next)} at ${x.next.slice(11)}`:''].filter(Boolean).join(' · ');
+  const gaps=gapsFor(c.id),gapText=a=>gaps[a.id]==null?'':gaps[a.id]<0?'first visit':gaps[a.id]===0?'same day as the previous visit':`${span(gaps[a.id])} after the previous visit`;
   const notes=(c.notes||[]).map(n=>`<li><div class="nd"><span>${esc(fDate(new Date(n.at)))}</span><button class="x" data-note="${esc(n.id)}">Remove</button></div><p>${esc(n.text)}</p></li>`).join('');
   el.innerHTML=`<button class="btn sm back" data-act="back">‹ All clients</button>
-  <div class="dh"><span class="bigid">${esc(fid(c.no))}</span><div><h2>${esc(c.name)}</h2><p>${esc(meta)}</p></div></div>
+  <div class="dh"><span class="bigid">${esc(fid(c.no))}</span><div><h2>${esc(c.name)}</h2><p>${esc(meta)}${x.due?` · <span class="due">due back: ${esc(span(x.since))} since the last visit</span>`:''}</p></div></div>
   <div class="dgrid"><div>
     <h3>Contact</h3>
     <div class="f"><label for="cName">Name</label><input id="cName" type="text" data-field="name" value="${esc(c.name)}"></div>
@@ -522,8 +536,8 @@ function renderDetail(S2){const el=byId('detail'),c=st().clients[cid];
     <ul class="notes">${notes||'<li class="muted">No notes yet.</li>'}</ul>
   </div><div>
     <div class="h3row"><h3>Appointments</h3><button class="btn sm pri" id="bBookFor" data-act="bookFor">Book appointment</button></div>
-    <h4>Coming up</h4><ul class="alist">${fut.map(arow).join('')||'<li class="muted">Nothing booked.</li>'}</ul>
-    <h4>Past visits</h4><ul class="alist">${past.map(arow).join('')||'<li class="muted">No past visits recorded. Use Book appointment with an earlier date to add one.</li>'}</ul>
+    <h4>Coming up</h4><ul class="alist">${fut.map(a=>arow(a,ago(a.date))).join('')||'<li class="muted">Nothing booked.</li>'}</ul>
+    <h4>Past visits</h4><ul class="alist">${past.map(a=>arow(a,gapText(a))).join('')||'<li class="muted">No past visits recorded. Use Book appointment with an earlier date to add one.</li>'}</ul>
   </div></div>
   <div class="danger">${confirmDel===c.id?`<p>Delete ${esc(c.name)} and their ${mine.length} appointment${mine.length===1?'':'s'}?</p><button class="btn redfill" id="bDelYes" data-act="delClientYes">Delete</button><button class="btn" data-act="delClientNo">Keep</button>`:`<button class="btn red" id="bDel" data-act="delClient">Delete client</button>`}</div>`}
 
@@ -538,7 +552,13 @@ function openAppt(o){const s=st();
   byId('apDel').hidden=ed.isNew;byId('apDel').textContent='Delete';byId('apErr').hidden=true;byId('apTimeOther').hidden=true;
   fillWho();fillTimes();setStatus(ed.status);warn();dA.showModal();if(!ed.clientId&&!ed.newName)byId('apQ').focus()}
 function fillWho(){const c=st().clients[ed.clientId],has=!!(c||ed.newName);byId('apChip').hidden=!has;byId('apQwrap').hidden=has;
-  if(has){byId('apChipId').textContent=c?fid(c.no):fid(guessNo());byId('apChipName').textContent=c?c.name:ed.newName;byId('apChipNote').textContent=c?'':'new client'}else sug()}
+  if(has){byId('apChipId').textContent=c?fid(c.no):fid(guessNo());byId('apChipName').textContent=c?c.name:ed.newName;byId('apChipNote').textContent=c?'':'new client'}else sug();lastInfo()}
+function lastInfo(){const el=byId('apLast'),c=st().clients[ed.clientId];if(!c||!DATE.test(ed.date)){el.hidden=true;return}
+  const k=ed.date+' '+ed.start,prev=Object.values(st().appts).filter(a=>a.clientId===c.id&&a.id!==ed.id&&a.status!=='cancelled'&&a.status!=='noshow'&&(a.date+' '+a.start)<k).sort((x,y)=>(y.date+y.start).localeCompare(x.date+x.start))[0];
+  const x=stats()[c.id]||{};el.hidden=false;
+  if(!prev){el.textContent=`First visit for ${c.name.split(' ')[0]}.`;return}
+  const gap=dd(prev.date,ed.date);
+  el.textContent=`${started(prev)?'Previous visit':'Previous booking'}: ${fFull(prev.date)} (${ago(prev.date)}). This one is ${gap===0?'on the same day':`${span(gap)} later`}${x.avg?`; usually every ${span(x.avg)}`:''}.`}
 function sug(){const v=byId('apQ').value,qq=norm(v),S2=stats(),all=Object.values(st().clients);
   const list=(qq?all.filter(c=>matches(c,qq)):all.sort((a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||''))).slice(0,6);
   let h=list.map(c=>`<li><button type="button" data-pick="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span>${esc(c.name)}${c.phone?` · ${esc(c.phone)}`:''}</span></button></li>`).join('');
@@ -561,9 +581,9 @@ function showErr(id,m){const e=byId(id);e.textContent=m;e.hidden=!m}
 byId('apQ').addEventListener('input',sug);
 byId('apQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#apSug button');b&&b.click()}});
 byId('apChange').addEventListener('click',()=>{ed.clientId='';ed.newName='';fillWho();byId('apQ').focus()});
-byId('apDate').addEventListener('change',e=>{if(!DATE.test(e.target.value))return;ed.date=e.target.value;autoStatus();fillTimes();warn()});
-byId('apTime').addEventListener('change',e=>{const v=e.target.value,o=byId('apTimeOther');if(v==='other'){o.hidden=false;o.value=ed.start;o.focus();return}o.hidden=true;ed.start=v;autoStatus();warn()});
-byId('apTimeOther').addEventListener('change',e=>{if(TIME.test(e.target.value)){ed.start=e.target.value;autoStatus();warn()}});
+byId('apDate').addEventListener('change',e=>{if(!DATE.test(e.target.value))return;ed.date=e.target.value;autoStatus();fillTimes();warn();lastInfo()});
+byId('apTime').addEventListener('change',e=>{const v=e.target.value,o=byId('apTimeOther');if(v==='other'){o.hidden=false;o.value=ed.start;o.focus();return}o.hidden=true;ed.start=v;autoStatus();warn();lastInfo()});
+byId('apTimeOther').addEventListener('change',e=>{if(TIME.test(e.target.value)){ed.start=e.target.value;autoStatus();warn();lastInfo()}});
 byId('apLen').addEventListener('change',e=>{ed.mins=+e.target.value;warn()});
 byId('apStatus').addEventListener('change',e=>{ed.status=e.target.value;stTouched=true;warn()});
 byId('apDel').addEventListener('click',()=>{if(!delArm){delArm=true;byId('apDel').textContent='Tap again to delete';return}
@@ -620,8 +640,8 @@ byId('seForm').addEventListener('submit',e=>{e.preventDefault();const s=byId('se
   if(!TIME.test(s)||!TIME.test(en)||mins(en)-mins(s)<sl){showErr('seErr','The day has to end at least one time slot after it starts.');return}
   st().book={...st().book,start:s,end:en,slot:sl,days};putBook();dS.close();render();toast('Settings saved.')});
 function backup(){return JSON.stringify({app:'client-book',version:1,exported:new Date().toISOString(),book:R.book,clients:Object.values(R.clients),appts:Object.values(R.appts)},null,1)}
-function csv(){const S2=stats(),rows=[['Number','Name','Phone','Email','Visits','Last visit','Next appointment','Notes']];
-  for(const c of Object.values(R.clients).sort((a,b)=>a.no-b.no)){const x=S2[c.id]||{};rows.push([fid(c.no),c.name,c.phone||'',c.email||'',x.visits||0,x.last||'',x.next||'',(c.notes||[]).map(n=>n.text).join(' | ')])}
+function csv(){const S2=stats(),rows=[['Number','Name','Phone','Email','Visits','Last visit','Days since last visit','Usually every (days)','Next appointment','Notes']];
+  for(const c of Object.values(R.clients).sort((a,b)=>a.no-b.no)){const x=S2[c.id]||{};rows.push([fid(c.no),c.name,c.phone||'',c.email||'',x.visits||0,x.last||'',x.since??'',x.avg||'',x.next||'',(c.notes||[]).map(n=>n.text).join(' | ')])}
   return rows.map(r=>r.map(v=>{v=String(v);if(/^[=@]|^[+\-](?!\d)/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 async function saveFile(name,data){if(!dl){if(!standalone)return false;try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved to your downloads.');return true}catch(e){toast("The download didn't go through. Try Copy backup instead.");return false}}
   try{await dl.save({filename:name,data});toast('Saved to your downloads.');return true}catch(e){const c=e&&e.code;
@@ -660,10 +680,12 @@ function makeDemo(){let s=20261201;const r=()=>(s=s*16807%2147483647)/2147483647
     for(let j=0;j<k;j++)notes.push({id:`n${no}${j}`,at:new Date(Date.now()-864e5*(8+j*30+Math.floor(r()*20))).toISOString(),text:cn[(b+j*3)%cn.length]});
     clients['c'+no]={id:'c'+no,no,name:n,phone:`555-01${p2(10+i*9)}`,email:norm(n.split(' ')[0])+'@example.com',notes,createdAt:''}});
   for(let d=-42;d<=24;d++){const day=addDays(t,d);if(!DEF.days.includes(pd(day).getDay()))continue;const p=d===0?.6:d<0?.45:.32,seen=new Set();
-    for(let m=540;m+60<=1140;m+=60){if(r()>p)continue;let ci=1+Math.floor(r()*names.length);while(seen.has(ci))ci=ci%names.length+1;seen.add(ci);
+    for(let m=540;m+60<=1140;m+=60){if(r()>p||seen.size>=names.length-1)continue;let ci=1+Math.floor(r()*(names.length-1));while(seen.has(ci))ci=ci%(names.length-1)+1;seen.add(ci);
       const long=r()<.2&&m+120<=1140,a={id:`a${day}-${m}`,clientId:'c'+ci,date:day,start:hm(m),mins:long?120:60,status:'booked',note:'',createdAt:''};
       if(started(a)){a.status=r()<.07?'noshow':'done';if(r()<.4)a.note=pick(vn)}else if(r()<.05)a.status='cancelled';
       appts[a.id]=a;if(long)m+=60}}
+  [70,49,28].forEach((back,i)=>{let day=addDays(t,-back);while(!DEF.days.includes(pd(day).getDay()))day=addDays(day,-1);
+    appts['ay'+i]={id:'ay'+i,clientId:'c'+names.length,date:day,start:'08:00',mins:60,status:'done',note:i===2?'Said he would book again next month.':'',createdAt:''}});
   return{clients,appts,book:{...DEF,lastNo:names.length}}}
 
 /* ---------- clicks ---------- */
