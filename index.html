@@ -46,10 +46,14 @@ button{cursor:pointer}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
 .brand{margin-right:auto}
 .brand h1{font-size:34px}
-.brand p{color:#d7ddff;font-size:15px;margin-top:4px}
+.brand p{color:#d7ddff;font-size:15px}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:4px}
 .tabs{display:flex;gap:4px;background:rgba(255,255,255,.13);padding:4px;border-radius:12px}
 .tab{min-height:40px;padding:0 18px;border:0;border-radius:9px;background:none;color:#fff;font-weight:600}
 .tab[aria-selected=true]{background:#fff;color:#1c2d8f}
+.lang{display:flex;gap:2px;background:rgba(255,255,255,.13);padding:2px;border-radius:9px}
+.lang button{min-width:44px;min-height:36px;border:0;border-radius:8px;background:none;color:#fff;font-weight:700;font-size:14px}
+.lang button[aria-pressed=true]{background:#fff;color:#1c2d8f}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);font-weight:600;font-size:15px;white-space:nowrap}
 .btn:hover{border-color:var(--blue)}
@@ -130,9 +134,10 @@ main{padding-block:24px 72px}
 @media(min-width:900px){.cli{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}.back{display:none!important}}
 @media(max-width:899px){.cli.detailOpen .list{display:none}.cli:not(.detailOpen) .detail{display:none}}
 .list{border:1px solid var(--line);border-radius:16px;padding:14px}
-.lt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 6px;font-size:14px;color:var(--mut)}
+.lt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 6px;font-size:14px;color:var(--mut)}
 .lt label{display:flex;align-items:center;gap:6px}
-.lt select{width:auto;min-height:40px}
+.lt label>span{flex:none}
+.lt select{width:auto;max-width:100%;min-height:40px}
 .cl{list-style:none;margin:0;padding:0}
 .cl .muted{padding:12px 6px}
 .ci{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:0;background:none;border-radius:10px;padding:8px;min-height:56px}
@@ -215,43 +220,43 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;m
 <body>
 <header class="cover">
   <div class="wrap top">
-    <div class="brand"><h1>Client book</h1><p id="todayLine"></p></div>
-    <div class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab" role="tab" id="tabCal" data-act="tabCal" aria-selected="true" aria-controls="viewCal">Calendar</button>
-      <button class="tab" role="tab" id="tabCli" data-act="tabCli" aria-selected="false" aria-controls="viewCli">Clients</button>
+    <div class="brand"><h1 data-t="brand">Client book</h1><div class="sub"><p id="todayLine"></p><div class="lang" role="group" data-ta="language" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="el" aria-pressed="false">ΕΛ</button></div></div></div>
+    <div class="tabs" role="tablist" data-ta="sections" aria-label="Sections">
+      <button class="tab" data-t="tabCal" role="tab" id="tabCal" data-act="tabCal" aria-selected="true" aria-controls="viewCal">Calendar</button>
+      <button class="tab" data-t="tabCli" role="tab" id="tabCli" data-act="tabCli" aria-selected="false" aria-controls="viewCli">Clients</button>
     </div>
     <div class="acts">
-      <button class="btn hi" id="bNewAppt" data-act="newAppt">New appointment</button>
-      <button class="btn" id="bNewCli" data-act="newClient">New client</button>
-      <button class="btn" id="bSet" data-act="settings">Settings</button>
+      <button class="btn hi" id="bNewAppt" data-act="newAppt" data-t="newAppt">New appointment</button>
+      <button class="btn" id="bNewCli" data-act="newClient" data-t="newClient">New client</button>
+      <button class="btn" id="bSet" data-act="settings" data-t="settings">Settings</button>
     </div>
   </div>
 </header>
 <div class="notice" id="notice" hidden><div class="wrap" id="noticeIn"></div></div>
 
 <main class="wrap">
-  <section id="viewCal" class="cal" aria-label="Calendar">
+  <section id="viewCal" class="cal" data-ta="tabCal" aria-label="Calendar">
     <div class="month">
-      <div class="mh"><h2 id="monthTitle">This month</h2><button class="ib" id="mPrev" data-act="mPrev" aria-label="Previous month">‹</button><button class="ib" id="mNext" data-act="mNext" aria-label="Next month">›</button></div>
-      <div class="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="mh"><h2 id="monthTitle">This month</h2><button class="ib" id="mPrev" data-act="mPrev" data-ta="prevMonth" aria-label="Previous month">‹</button><button class="ib" id="mNext" data-act="mNext" data-ta="nextMonth" aria-label="Next month">›</button></div>
+      <div class="dow" id="dow" aria-hidden="true"></div>
       <div class="grid" id="grid"></div>
-      <div class="mf"><span class="key"><i></i>coming up <i class="p"></i>past</span><button class="btn sm" id="bToday" data-act="today">Today</button></div>
+      <div class="mf"><span class="key"><i></i><span data-t="keyUp">coming up</span> <i class="p"></i><span data-t="keyPast">past</span></span><button class="btn sm" id="bToday" data-act="today" data-t="today">Today</button></div>
     </div>
-    <div class="up"><h3>Coming up</h3><ol id="upcoming"></ol></div>
+    <div class="up"><h3 data-t="upH">Coming up</h3><ol id="upcoming"></ol></div>
     <div class="dayp" id="dayPage">
       <div class="dayh">
         <div class="t"><h2 id="dayTitle">Today</h2><p id="daySub"></p></div>
-        <div class="dn"><button class="ib" id="dPrev" data-act="dPrev" aria-label="Previous day">‹</button><button class="ib" id="dNext" data-act="dNext" aria-label="Next day">›</button></div>
+        <div class="dn"><button class="ib" id="dPrev" data-act="dPrev" data-ta="prevDay" aria-label="Previous day">‹</button><button class="ib" id="dNext" data-act="dNext" data-ta="nextDay" aria-label="Next day">›</button></div>
       </div>
       <ol class="slots" id="slots"></ol>
     </div>
   </section>
 
-  <section id="viewCli" class="cli" aria-label="Clients" hidden>
+  <section id="viewCli" class="cli" data-ta="tabCli" aria-label="Clients" hidden>
     <div class="list">
-      <label for="q" class="sr">Search clients</label>
-      <input id="q" type="search" placeholder="Search name, number, phone or notes" autocomplete="off">
-      <div class="lt"><span id="cliCount"></span><label for="sort">Sort <select id="sort"><option value="name">Name</option><option value="id">Number</option><option value="recent">Latest visit</option><option value="since">Longest since last visit</option></select></label></div>
+      <label for="q" class="sr" data-t="searchL">Search clients</label>
+      <input id="q" type="search" data-tp="searchPh" placeholder="Search name, number, phone or notes" autocomplete="off">
+      <div class="lt"><span id="cliCount"></span><label for="sort"><span data-t="sort">Sort</span> <select id="sort"><option value="name" data-t="sortName">Name</option><option value="id" data-t="sortId">Number</option><option value="recent" data-t="sortRecent">Latest visit</option><option value="since" data-t="sortSince">Longest since last visit</option></select></label></div>
       <ul class="cl" id="clientList"></ul>
     </div>
     <div class="detail" id="detail"></div>
@@ -260,69 +265,69 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;m
 
 <dialog id="dlgAppt" aria-labelledby="apTitle">
   <form id="apForm" novalidate>
-    <div class="dt"><h2 id="apTitle">New appointment</h2><button type="button" class="ib" data-close aria-label="Close">×</button></div>
+    <div class="dt"><h2 id="apTitle">New appointment</h2><button type="button" class="ib" data-close data-ta="close" aria-label="Close">×</button></div>
     <div class="f">
-      <span class="lab" id="apWhoL">Client</span>
-      <div class="chip" id="apChip" hidden><span class="badge" id="apChipId"></span><b id="apChipName"></b><small id="apChipNote"></small><button type="button" class="btn sm" id="apChange">Change</button></div>
-      <div id="apQwrap"><input id="apQ" type="text" placeholder="Type a name or a number" autocomplete="off" aria-labelledby="apWhoL"><ul class="sug" id="apSug"></ul></div>
+      <span class="lab" id="apWhoL" data-t="client">Client</span>
+      <div class="chip" id="apChip" hidden><span class="badge" id="apChipId"></span><b id="apChipName"></b><small id="apChipNote"></small><button type="button" class="btn sm" id="apChange" data-t="change">Change</button></div>
+      <div id="apQwrap"><input id="apQ" type="text" data-tp="apQph" placeholder="Type a name or a number" autocomplete="off" aria-labelledby="apWhoL"><ul class="sug" id="apSug"></ul></div>
       <p class="lastv" id="apLast" aria-live="polite" hidden></p>
     </div>
     <div class="row3">
-      <div class="f"><label for="apDate">Date</label><input id="apDate" type="date"></div>
-      <div class="f"><label for="apTime">Time slot</label><select id="apTime"></select><input id="apTimeOther" type="time" step="300" aria-label="Exact start time" hidden></div>
-      <div class="f"><label for="apLen">Length</label><select id="apLen"></select></div>
+      <div class="f"><label for="apDate" data-t="date">Date</label><input id="apDate" type="date"></div>
+      <div class="f"><label for="apTime" data-t="timeSlot">Time slot</label><select id="apTime"></select><input id="apTimeOther" type="time" step="300" data-ta="exactTime" aria-label="Exact start time" hidden></div>
+      <div class="f"><label for="apLen" data-t="length">Length</label><select id="apLen"></select></div>
     </div>
     <p class="warn" id="apWarn" hidden></p>
-    <fieldset><legend class="lab">Status</legend><div class="seg" id="apStatus">
-      <input type="radio" name="st" id="st-booked" value="booked"><label for="st-booked">Booked</label>
-      <input type="radio" name="st" id="st-done" value="done"><label for="st-done">Done</label>
-      <input type="radio" name="st" id="st-noshow" value="noshow"><label for="st-noshow">No-show</label>
-      <input type="radio" name="st" id="st-cancelled" value="cancelled"><label for="st-cancelled">Cancelled</label>
+    <fieldset><legend class="lab" data-t="status">Status</legend><div class="seg" id="apStatus">
+      <input type="radio" name="st" id="st-booked" value="booked"><label for="st-booked" data-t="st_booked">Booked</label>
+      <input type="radio" name="st" id="st-done" value="done"><label for="st-done" data-t="st_done">Done</label>
+      <input type="radio" name="st" id="st-noshow" value="noshow"><label for="st-noshow" data-t="st_noshow">No-show</label>
+      <input type="radio" name="st" id="st-cancelled" value="cancelled"><label for="st-cancelled" data-t="st_cancelled">Cancelled</label>
     </div></fieldset>
-    <div class="f"><label for="apNote">Notes for this visit</label><textarea id="apNote" rows="3" placeholder="What was done, what to remember next time"></textarea></div>
+    <div class="f"><label for="apNote" data-t="visitNotes">Notes for this visit</label><textarea id="apNote" rows="3" data-tp="visitPh" placeholder="What was done, what to remember next time"></textarea></div>
     <p class="err" id="apErr" hidden></p>
-    <div class="foot"><button type="button" class="btn red l" id="apDel">Delete</button><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri" id="apSave">Save</button></div>
+    <div class="foot"><button type="button" class="btn red l" id="apDel">Delete</button><button type="button" class="btn" data-close data-t="cancel">Cancel</button><button type="submit" class="btn pri" id="apSave" data-t="save">Save</button></div>
   </form>
 </dialog>
 
 <dialog id="dlgClient" aria-labelledby="ncTitle">
   <form id="ncForm" novalidate>
-    <div class="dt"><h2 id="ncTitle">New client</h2><button type="button" class="ib" data-close aria-label="Close">×</button></div>
-    <p class="muted" style="margin-bottom:14px">This client will be <span class="badge" id="ncNext">#0001</span>. Numbers are given out automatically and never reused.</p>
-    <div class="f"><label for="ncName">Full name</label><input id="ncName" type="text" autocomplete="off"></div>
+    <div class="dt"><h2 id="ncTitle" data-t="newClient">New client</h2><button type="button" class="ib" data-close data-ta="close" aria-label="Close">×</button></div>
+    <p class="muted" style="margin-bottom:14px"><span data-t="willBe">This client will be</span> <span class="badge" id="ncNext">#0001</span><span data-t="willBe2">. Numbers are given out automatically and never reused.</span></p>
+    <div class="f"><label for="ncName" data-t="fullName">Full name</label><input id="ncName" type="text" autocomplete="off"></div>
     <div class="two">
-      <div class="f"><label for="ncPhone">Phone</label><input id="ncPhone" type="tel" autocomplete="off"></div>
-      <div class="f"><label for="ncEmail">Email</label><input id="ncEmail" type="email" autocomplete="off"></div>
+      <div class="f"><label for="ncPhone" data-t="phone">Phone</label><input id="ncPhone" type="tel" autocomplete="off"></div>
+      <div class="f"><label for="ncEmail" data-t="email">Email</label><input id="ncEmail" type="email" autocomplete="off"></div>
     </div>
     <div class="warn" id="ncDup" hidden></div>
-    <div class="f"><label for="ncNote">First note (optional)</label><textarea id="ncNote" rows="3" placeholder="Anything worth remembering about them"></textarea></div>
+    <div class="f"><label for="ncNote" data-t="firstNote">First note (optional)</label><textarea id="ncNote" rows="3" data-tp="firstNotePh" placeholder="Anything worth remembering about them"></textarea></div>
     <p class="err" id="ncErr" hidden></p>
-    <div class="foot"><button type="button" class="btn l" data-close>Cancel</button><button type="submit" class="btn pri" value="save" id="ncSave">Save client</button><button type="submit" class="btn" value="book" id="ncBook">Save and book</button></div>
+    <div class="foot"><button type="button" class="btn l" data-close data-t="cancel">Cancel</button><button type="submit" class="btn pri" value="save" id="ncSave" data-t="saveClient">Save client</button><button type="submit" class="btn" value="book" id="ncBook" data-t="saveBook">Save and book</button></div>
   </form>
 </dialog>
 
 <dialog id="dlgSet" aria-labelledby="seTitle">
   <form id="seForm" novalidate>
-    <div class="dt"><h2 id="seTitle">Settings</h2><button type="button" class="ib" data-close aria-label="Close">×</button></div>
-    <h3>Working hours</h3>
+    <div class="dt"><h2 id="seTitle" data-t="settings">Settings</h2><button type="button" class="ib" data-close data-ta="close" aria-label="Close">×</button></div>
+    <h3 data-t="workHours">Working hours</h3>
     <div class="row3">
-      <div class="f"><label for="seStart">Day starts</label><input id="seStart" type="time" step="900"></div>
-      <div class="f"><label for="seEnd">Day ends</label><input id="seEnd" type="time" step="900"></div>
-      <div class="f"><label for="seSlot">Each time slot</label><select id="seSlot"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 h</option><option value="90">1 h 30 min</option><option value="120">2 h</option></select></div>
+      <div class="f"><label for="seStart" data-t="dayStarts">Day starts</label><input id="seStart" type="time" step="900"></div>
+      <div class="f"><label for="seEnd" data-t="dayEnds">Day ends</label><input id="seEnd" type="time" step="900"></div>
+      <div class="f"><label for="seSlot" data-t="eachSlot">Each time slot</label><select id="seSlot"></select></div>
     </div>
-    <fieldset><legend class="lab">Working days</legend><div class="seg" id="seDays">
+    <fieldset><legend class="lab" data-t="workDays">Working days</legend><div class="seg" id="seDays">
       <input type="checkbox" id="wd1" value="1"><label for="wd1">Mon</label><input type="checkbox" id="wd2" value="2"><label for="wd2">Tue</label><input type="checkbox" id="wd3" value="3"><label for="wd3">Wed</label><input type="checkbox" id="wd4" value="4"><label for="wd4">Thu</label><input type="checkbox" id="wd5" value="5"><label for="wd5">Fri</label><input type="checkbox" id="wd6" value="6"><label for="wd6">Sat</label><input type="checkbox" id="wd0" value="0"><label for="wd0">Sun</label>
     </div></fieldset>
     <p class="err" id="seErr" hidden></p>
-    <div class="foot"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Save settings</button></div>
+    <div class="foot"><button type="button" class="btn" data-close data-t="cancel">Cancel</button><button type="submit" class="btn pri" data-t="saveSettings">Save settings</button></div>
     <div class="sect" id="seData">
-      <h3>Your data</h3>
+      <h3 data-t="yourData">Your data</h3>
       <p id="seWhere"></p>
       <p id="seLast" style="font-weight:600"></p>
-      <div class="btnrow"><button type="button" class="btn" id="seDl">Download backup</button><button type="button" class="btn" id="seCsv">Client list (.csv)</button><button type="button" class="btn" id="seCopy">Copy backup</button></div>
-      <div class="f"><label for="seFile">Restore from a backup file</label><input id="seFile" type="file" accept=".json,application/json"></div>
-      <details><summary>Restore from pasted text</summary><textarea id="sePaste" rows="4" aria-label="Backup text"></textarea><button type="button" class="btn" id="sePasteGo">Restore</button></details>
-      <p class="muted" style="margin-top:10px">Restoring brings back the backup's clients and appointments. A client with the same number is replaced by the backup's version.</p>
+      <div class="btnrow"><button type="button" class="btn" id="seDl" data-t="dlBackup">Download backup</button><button type="button" class="btn" id="seCsv" data-t="csvBtn">Client list (.csv)</button><button type="button" class="btn" id="seCopy" data-t="copyBtn">Copy backup</button></div>
+      <div class="f"><label for="seFile" data-t="restoreFile">Restore from a backup file</label><input id="seFile" type="file" accept=".json,application/json"></div>
+      <details><summary data-t="restorePaste">Restore from pasted text</summary><textarea id="sePaste" rows="4" data-ta="backupText" aria-label="Backup text"></textarea><button type="button" class="btn" id="sePasteGo" data-t="restoreBtn">Restore</button></details>
+      <p class="muted" style="margin-top:10px" data-t="restoreNote">Restoring brings back the backup's clients and appointments. A client with the same number is replaced by the backup's version.</p>
     </div>
   </form>
 </dialog>
@@ -340,16 +345,17 @@ const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const mins=t=>{const[h,m]=String(t).split(':').map(Number);return(h||0)*60+(m||0)};
 const hm=m=>`${p2(Math.floor(m/60))}:${p2(m%60)}`;
 const fid=n=>'#'+String(Math.max(0,parseInt(n,10)||0)).padStart(4,'0');
-const dur=m=>m<60?`${m} min`:m%60?`${Math.floor(m/60)} h ${m%60} min`:`${m/60} h`;
-const fmt=o=>{const f=new Intl.DateTimeFormat('en-GB',o);return d=>{try{return f.format(typeof d==='string'?pd(d.slice(0,10)):d)}catch(e){return''}}};
+const dur=m=>{const h=Math.floor(m/60),r=m%60;if(lang==='el')return m<60?`${m} λεπτά`:`${h} ${h===1?'ώρα':'ώρες'}${r?` ${r} λεπτά`:''}`;return m<60?`${m} min`:r?`${h} h ${r} min`:`${h} h`};
+const fmt=o=>{const c={};return d=>{try{const f=c[lang]||(c[lang]=new Intl.DateTimeFormat(lang==='el'?'el-GR':'en-GB',o));return f.format(typeof d==='string'?pd(d.slice(0,10)):d)}catch(e){return''}}};
 const fLong=fmt({weekday:'long',day:'numeric',month:'long'}),fShort=fmt({weekday:'short',day:'numeric',month:'short'}),fFull=fmt({weekday:'short',day:'numeric',month:'short',year:'numeric'}),fDate=fmt({day:'numeric',month:'short',year:'numeric'}),fDM=fmt({day:'numeric',month:'short'}),fMonth=fmt({month:'long',year:'numeric'}),fMY=fmt({month:'short',year:'numeric'}),fWd=fmt({weekday:'long'});
-const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
+const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').replace(/\s+/g,' ').trim();
 const digits=s=>String(s||'').replace(/\D/g,'');
 const rid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DATE=/^\d{4}-\d\d-\d\d$/,TIME=/^\d\d:\d\d$/;
 const DEF={start:'09:00',end:'19:00',slot:60,days:[1,2,3,4,5]};
 const LS='clientbook.v1',TAB=rid();
+let lang=(()=>{try{const v=localStorage.getItem('clientbook.lang');if(v==='el'||v==='en')return v}catch(e){}return/^el\b/i.test(navigator.language||'')?'el':'en'})();
 const STATUS={booked:'Booked',done:'Done',noshow:'No-show',cancelled:'Cancelled'};
 const today=()=>ymd(new Date()),nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const narrow=()=>matchMedia('(max-width:899px)').matches;
@@ -373,7 +379,7 @@ const cfg=()=>{const b=st().book||{};return{start:TIME.test(b.start)?b.start:DEF
 const slotsFor=()=>{const s=cfg(),a=mins(s.start),b=mins(s.end),out=[];for(let m=a;m+s.slot<=b;m+=s.slot)out.push(m);return out};
 const len=a=>+a.mins>0?+a.mins:cfg().slot;
 const apptsOn=d=>Object.values(st().appts).filter(a=>a.date===d).sort((x,y)=>mins(x.start)-mins(y.start));
-const cname=id=>{const c=st().clients[id];return c?c.name:'Unknown client'};
+const cname=id=>{const c=st().clients[id];return c?c.name:tx('unknown')};
 const started=a=>{const t=today();return a.date<t||(a.date===t&&mins(a.start)<=nowMin())};
 
 function stats(){const o={};for(const a of Object.values(st().appts)){if(a.status==='cancelled')continue;const s=o[a.clientId]||(o[a.clientId]={visits:0,first:'',last:'',next:'',dates:[]});
@@ -382,14 +388,106 @@ function stats(){const o={};for(const a of Object.values(st().appts)){if(a.statu
   const t=today();for(const id in o){const s=o[id],u=[...new Set(s.dates)].sort();s.avg=u.length>1?Math.max(1,Math.round(dd(u[0],u[u.length-1])/(u.length-1))):0;
     s.since=s.last?dd(s.last,t):null;s.due=!!(s.avg&&!s.next&&s.since>=s.avg)}return o}
 const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
-const span=n=>{n=Math.abs(n);if(n<14)return`${n} day${n===1?'':'s'}`;if(n<60){const w=Math.round(n/7);return`${w} week${w===1?'':'s'}`}
-  if(n<365){const m=Math.round(n/30.44);return`${m} month${m===1?'':'s'}`}const y=Math.round(n/365.25*10)/10;return`${y} year${y===1?'':'s'}`};
-const ago=d=>{const n=dd(d,today());return n===0?'today':n===1?'yesterday':n===-1?'tomorrow':n<0?`in ${span(n)}`:`${span(n)} ago`};
+const span=n=>{n=Math.abs(n);const g=lang==='el',W=g?{d:['μέρα','μέρες'],w:['εβδομάδα','εβδομάδες'],m:['μήνα','μήνες'],y:['χρόνο','χρόνια']}:{d:['day','days'],w:['week','weeks'],m:['month','months'],y:['year','years']},
+  u=(k,v)=>`${g?String(v).replace('.',','):v} ${v===1?W[k][0]:W[k][1]}`;
+  if(n<14)return u('d',n);if(n<60)return u('w',Math.round(n/7));if(n<365)return u('m',Math.round(n/30.44));return u('y',Math.round(n/365.25*10)/10)};
+const ago=d=>{const n=dd(d,today());return n===0?tx('today_l'):n===1?tx('yesterday'):n===-1?tx('tomorrow'):n<0?tx('inSpan',span(n)):tx('spanAgo',span(n))};
 function gapsFor(cid){const v=Object.values(st().appts).filter(a=>a.clientId===cid&&started(a)&&a.status!=='cancelled'&&a.status!=='noshow').sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start)),g={};
   v.forEach((a,i)=>{g[a.id]=i?dd(v[i-1].date,a.date):-1});return g}
 function matches(c,qq){if(!qq)return true;const n=qq.replace(/^#/,'');if(/^\d+$/.test(n)&&+n===+c.no)return true;
   if(norm([c.name,fid(c.no),c.phone,c.email,...(c.notes||[]).map(x=>x.text)].join(' ')).includes(qq))return true;
   const dq=digits(qq);return dq.length>=3&&digits(c.phone).includes(dq)}
+
+/* ---------- language ---------- */
+const PL=(n,a,b)=>n===1?a:b;
+const I={en:{
+title:'Client Book',brand:'Client book',sections:'Sections',tabCal:'Calendar',tabCli:'Clients',newAppt:'New appointment',newClient:'New client',settings:'Settings',language:'Language',
+prevMonth:'Previous month',nextMonth:'Next month',prevDay:'Previous day',nextDay:'Next day',close:'Close',keyUp:'coming up',keyPast:'past',today:'Today',today_l:'today',yesterday:'yesterday',tomorrow:'tomorrow',
+inSpan:s=>`in ${s}`,spanAgo:s=>`${s} ago`,upH:'Coming up',searchL:'Search clients',searchPh:'Search name, number, phone or notes',sort:'Sort',sortName:'Name',sortId:'Number',sortRecent:'Latest visit',sortSince:'Longest since last visit',
+client:'Client',change:'Change',apQph:'Type a name or a number',date:'Date',timeSlot:'Time slot',exactTime:'Exact start time',length:'Length',status:'Status',
+st_booked:'Booked',st_done:'Done',st_noshow:'No-show',st_cancelled:'Cancelled',visitNotes:'Notes for this visit',visitPh:'What was done, what to remember next time',cancel:'Cancel',save:'Save',del:'Delete',
+willBe:'This client will be',willBe2:'. Numbers are given out automatically and never reused.',fullName:'Full name',phone:'Phone',email:'Email',firstNote:'First note (optional)',firstNotePh:'Anything worth remembering about them',saveClient:'Save client',saveBook:'Save and book',saveAnyway:'Save anyway',
+workHours:'Working hours',dayStarts:'Day starts',dayEnds:'Day ends',eachSlot:'Each time slot',workDays:'Working days',saveSettings:'Save settings',yourData:'Your data',dlBackup:'Download backup',csvBtn:'Client list (.csv)',copyBtn:'Copy backup',
+restoreFile:'Restore from a backup file',restorePaste:'Restore from pasted text',backupText:'Backup text',restoreBtn:'Restore',restoreNote:"Restoring brings back the backup's clients and appointments. A client with the same number is replaced by the backup's version.",
+demoOn:"You're looking at example clients. Nothing you do here is saved.",backToBook:'Back to my book',loading:'Opening your book…',loadingSlow:"Can't reach your saved book yet. Still trying…",
+leftover:(c,a)=>`${c} ${PL(c,'client','clients')} and ${a} ${PL(a,'appointment','appointments')} were saved in this browser earlier.`,moveThem:'Move them into my book',
+welcome:"Start by adding the clients who've already visited you. Each one gets its own number automatically.",addClient:'Add a client',tryDemo:'Try it with example clients',
+memoryWarn:"This browser isn't keeping your changes. Download a backup before you close the page.",
+backupNever:"You haven't made a backup yet. One click keeps a copy of your book safe in case this browser ever loses it.",backupOld:n=>`Your last backup was ${n} days ago. Make a fresh one so your latest clients and visits are safe too.`,remindTomorrow:'Remind me tomorrow',
+iosTip:'Add this page to your Home Screen and always open it from there: tap the Share button, then Add to Home Screen. Safari clears saved data from websites left unopened for a week, but not from Home Screen apps.',gotIt:'Got it',backUp:'Back up',
+why_noAccount:"This page can't save to your account, so your changes are kept in this browser.",why_revoked:'Changes are now kept in this browser.',why_openFail:"Your saved book couldn't be opened, so changes are kept in this browser.",
+quota:'Your book is full. Delete some old appointments, then try again.',tooFast:'That was a lot at once. Give it a moment and try again.',moved:(m,a)=>`Moved ${m} clients and ${a} appointments into your book.`,
+nAppts:n=>`${n} ${PL(n,'appointment','appointments')}`,nFree:n=>`${n} free ${PL(n,'slot','slots')}`,notWorking:'Not a working day',unknown:'Unknown client',until:(n,t)=>`${n} until ${t}`,bookAria:t=>`Book ${t}`,free:'Free',plusBook:'+ Book',
+noSlots:'No time slots on this day. Set your working hours in Settings.',nothingAhead:'Nothing booked ahead yet.',countOf:(a,b)=>`${a} of ${b}`,nClients:n=>`${n} ${PL(n,'client','clients')}`,
+lastVisit:(d,a)=>`Last visit ${d} (${a})`,noVisits:'No visits yet',nextOn:d=>`next ${d}`,dueBack:'due back',dueLong:s=>`due back: ${s} since the last visit`,noMatch:'No client matches that search.',noClients:'No clients yet.',
+pickClient:'Pick a client to see their details.',emptyTitle:'Your clients will live here',emptyBody:"Add the people who've visited you before. Each one gets a number like #0001, so two people with the same name never get mixed up.",
+since:d=>`Client since ${d}`,added:d=>`Added ${d}`,nVisits:n=>`${n} ${PL(n,'visit','visits')}`,lastShort:(d,a)=>`last ${d} (${a})`,usually:s=>`usually every ${s}`,nextAt:(d,t)=>`next ${d} at ${t}`,
+firstVisit:'first visit',sameDay:'same day as the previous visit',afterPrev:s=>`${s} after the previous visit`,remove:'Remove',allClients:'‹ All clients',contact:'Contact',name:'Name',notesH:'Notes',newNote:'New note',notePh:f=>`Write a note about ${f}`,
+addNote:'Add note',noNotes:'No notes yet.',appts:'Appointments',bookAppt:'Book appointment',comingUp:'Coming up',pastVisits:'Past visits',nothingBooked:'Nothing booked.',noPast:'No past visits recorded. Use Book appointment with an earlier date to add one.',
+delConfirm:(n,c)=>`Delete ${n} and their ${c} ${PL(c,'appointment','appointments')}?`,keep:'Keep',delClient:'Delete client',
+apEdit:'Appointment',tapAgain:'Tap again to delete',newClientNote:'new client',firstFor:f=>`First visit for ${f}.`,
+prevLine:(p,d,a,g,v)=>`${p?'Previous visit':'Previous booking'}: ${d} (${a}). This one is ${g===0?'on the same day':`${span(g)} later`}${v?`; usually every ${span(v)}`:''}.`,
+addNew:v=>`+ Add “${v}” as a new client`,noClientsType:'No clients yet. Type a name to add one.',taken:n=>` (taken: ${n})`,otherTime:'Other time…',
+overlap:l=>`Overlaps with ${l}.`,at:(n,t)=>`${n} at ${t}`,and:' and ',notWorkDay:w=>`${w} is not one of your working days.`,outside:(s,e)=>`This runs outside your working hours (${s}–${e}).`,
+errChoose:'Choose a client first.',errDate:'Pick a date.',errTime:'Pick a time.',apptDeleted:n=>`Deleted ${n}'s appointment.`,addedAs:(n,i)=>`${n} added as ${i}.`,
+toastBooked:(n,d,t)=>`Booked ${n} on ${d} at ${t}.`,toastAdded:(n,d,t)=>`Added ${n} on ${d} at ${t}.`,apptSaved:'Appointment saved.',
+already:'Already in your book:',samePhone:' (same phone)',openId:i=>`Open ${i}`,errName:'Add a name first.',noteAdded:'Note added.',noteRemoved:'Note removed.',deletedName:n=>`Deleted ${n}.`,saved:'Saved.',
+where_demo:"You're looking at example clients, so nothing is saved.",where_db:'Saved in your Claude account, in a private space that other people who can open this page cannot see. Open this page on any device you sign in on and your book is there.',
+where_mem:"This browser isn't keeping anything. Download or copy a backup before you close the page.",where_sa:"Saved in this browser on this device only. Another browser or device won't see it, and clearing browsing data erases it, so download a backup now and then. To move to another device, restore that backup there.",
+where_kept:'This browser has also agreed not to clear it on its own to free up space.',where_local:"Saved in this browser only. Another browser or device won't see it, and clearing browsing data erases it, so keep a backup. To save it in your Claude account instead, the person who shared this page can give you edit access.",
+errDay:'The day has to end at least one time slot after it starts.',settingsSaved:'Settings saved.',
+csvHead:()=>['Number','Name','Phone','Email','Visits','Last visit','Days since last visit','Usually every (days)','Next appointment','Notes'],
+savedDl:'Saved to your downloads.',dlFail:"The download didn't go through. Try Copy backup instead.",dlCancel:'Download cancelled.',hostNo:"This app can't save files. Open the page in a browser to download.",
+lastBackup:(d,n)=>`Last backup: ${d} (${n===0?'today':n===1?'yesterday':`${n} days ago`}).`,noBackupYet:'No backup made yet.',copied:'Backup copied. Paste it into an email or note to yourself.',copyFail:"Couldn't copy here. Try Download backup.",
+notBackup:"That doesn't look like a Client book backup.",restoringC:n=>`Restoring… ${n} clients`,restoringA:n=>`Restoring… ${n} appointments`,restored:(c,a)=>`Restored ${c} clients and ${a} appointments.`,undo:'Undo'
+},el:{
+title:'Ατζέντα πελατών',brand:'Ατζέντα πελατών',sections:'Ενότητες',tabCal:'Ημερολόγιο',tabCli:'Πελάτες',newAppt:'Νέο ραντεβού',newClient:'Νέος πελάτης',settings:'Ρυθμίσεις',language:'Γλώσσα',
+prevMonth:'Προηγούμενος μήνας',nextMonth:'Επόμενος μήνας',prevDay:'Προηγούμενη μέρα',nextDay:'Επόμενη μέρα',close:'Κλείσιμο',keyUp:'επόμενα',keyPast:'παλιά',today:'Σήμερα',today_l:'σήμερα',yesterday:'χθες',tomorrow:'αύριο',
+inSpan:s=>`σε ${s}`,spanAgo:s=>`πριν από ${s}`,upH:'Επόμενα ραντεβού',searchL:'Αναζήτηση πελατών',searchPh:'Όνομα, αριθμός, τηλέφωνο…',sort:'Ταξινόμηση',sortName:'Όνομα',sortId:'Αριθμός',sortRecent:'Πιο πρόσφατη επίσκεψη',sortSince:'Μεγαλύτερη απουσία',
+client:'Πελάτης',change:'Αλλαγή',apQph:'Γράψτε όνομα ή αριθμό',date:'Ημερομηνία',timeSlot:'Ώρα',exactTime:'Ακριβής ώρα έναρξης',length:'Διάρκεια',status:'Κατάσταση',
+st_booked:'Κλεισμένο',st_done:'Έγινε',st_noshow:'Δεν ήρθε',st_cancelled:'Ακυρώθηκε',visitNotes:'Σημειώσεις επίσκεψης',visitPh:'Τι έγινε, τι να θυμάστε την επόμενη φορά',cancel:'Άκυρο',save:'Αποθήκευση',del:'Διαγραφή',
+willBe:'Ο πελάτης θα πάρει τον αριθμό',willBe2:'. Οι αριθμοί δίνονται αυτόματα και δεν ξαναχρησιμοποιούνται ποτέ.',fullName:'Ονοματεπώνυμο',phone:'Τηλέφωνο',email:'Email',firstNote:'Πρώτη σημείωση (προαιρετικά)',firstNotePh:'Ό,τι αξίζει να θυμάστε',saveClient:'Αποθήκευση πελάτη',saveBook:'Αποθήκευση και κράτηση',saveAnyway:'Αποθήκευση ούτως ή άλλως',
+workHours:'Ωράριο',dayStarts:'Έναρξη',dayEnds:'Λήξη',eachSlot:'Διάρκεια θέσης ραντεβού',workDays:'Εργάσιμες μέρες',saveSettings:'Αποθήκευση ρυθμίσεων',yourData:'Τα δεδομένα σας',dlBackup:'Λήψη αντιγράφου ασφαλείας',csvBtn:'Λίστα πελατών (.csv)',copyBtn:'Αντιγραφή ως κείμενο',
+restoreFile:'Επαναφορά από αρχείο αντιγράφου',restorePaste:'Επαναφορά από επικολλημένο κείμενο',backupText:'Κείμενο αντιγράφου',restoreBtn:'Επαναφορά',restoreNote:'Η επαναφορά φέρνει πίσω τους πελάτες και τα ραντεβού του αντιγράφου. Πελάτης με τον ίδιο αριθμό αντικαθίσταται από την έκδοση του αντιγράφου.',
+demoOn:'Βλέπετε παραδείγματα πελατών. Τίποτα από όσα κάνετε εδώ δεν αποθηκεύεται.',backToBook:'Πίσω στην ατζέντα μου',loading:'Άνοιγμα της ατζέντας…',loadingSlow:'Η αποθηκευμένη ατζέντα δεν είναι ακόμα διαθέσιμη. Γίνεται νέα προσπάθεια…',
+leftover:(c,a)=>`${c} ${PL(c,'πελάτης','πελάτες')} και ${a} ραντεβού είχαν αποθηκευτεί νωρίτερα σε αυτόν τον browser.`,moveThem:'Μεταφορά στην ατζέντα μου',
+welcome:'Ξεκινήστε προσθέτοντας τους πελάτες που σας έχουν ήδη επισκεφτεί. Ο καθένας παίρνει αυτόματα τον δικό του αριθμό.',addClient:'Προσθήκη πελάτη',tryDemo:'Δοκιμή με παραδείγματα',
+memoryWarn:'Αυτός ο browser δεν κρατά τις αλλαγές σας. Κατεβάστε αντίγραφο ασφαλείας πριν κλείσετε τη σελίδα.',
+backupNever:'Δεν έχετε κάνει ακόμα αντίγραφο ασφαλείας. Με ένα κλικ κρατάτε ένα αντίγραφο της ατζέντας, σε περίπτωση που ο browser τη χάσει.',backupOld:n=>`Το τελευταίο αντίγραφο ασφαλείας έγινε πριν από ${n} μέρες. Κάντε ένα νέο, για να είναι ασφαλείς και οι πιο πρόσφατοι πελάτες και επισκέψεις.`,remindTomorrow:'Υπενθύμιση αύριο',
+iosTip:'Προσθέστε αυτή τη σελίδα στην οθόνη Αφετηρίας και ανοίγετέ την πάντα από εκεί: πατήστε «Κοινοποίηση» και μετά «Προσθήκη στην οθόνη Αφετηρίας». Το Safari σβήνει τα αποθηκευμένα δεδομένα ιστοσελίδων που μένουν μια εβδομάδα χωρίς να ανοίξουν, αλλά όχι των εφαρμογών της οθόνης Αφετηρίας.',gotIt:'Εντάξει',backUp:'Αντίγραφο ασφαλείας',
+why_noAccount:'Αυτή η σελίδα δεν μπορεί να αποθηκεύσει στον λογαριασμό σας, οπότε οι αλλαγές κρατιούνται σε αυτόν τον browser.',why_revoked:'Οι αλλαγές κρατιούνται πλέον σε αυτόν τον browser.',why_openFail:'Η αποθηκευμένη ατζέντα δεν άνοιξε, οπότε οι αλλαγές κρατιούνται σε αυτόν τον browser.',
+quota:'Η ατζέντα γέμισε. Διαγράψτε κάποια παλιά ραντεβού και δοκιμάστε ξανά.',tooFast:'Έγιναν πολλά μαζί. Περιμένετε λίγο και δοκιμάστε ξανά.',moved:(m,a)=>`Μεταφέρθηκαν ${m} πελάτες και ${a} ραντεβού στην ατζέντα σας.`,
+nAppts:n=>`${n} ραντεβού`,nFree:n=>`${n} ${PL(n,'ελεύθερη θέση','ελεύθερες θέσεις')}`,notWorking:'Μη εργάσιμη μέρα',unknown:'Άγνωστος πελάτης',until:(n,t)=>`${n} έως ${t}`,bookAria:t=>`Κράτηση ${t}`,free:'Ελεύθερο',plusBook:'+ Κράτηση',
+noSlots:'Δεν υπάρχουν θέσεις ραντεβού αυτή τη μέρα. Ορίστε το ωράριό σας στις Ρυθμίσεις.',nothingAhead:'Δεν υπάρχουν ακόμα επόμενα ραντεβού.',countOf:(a,b)=>`${a} από ${b}`,nClients:n=>`${n} ${PL(n,'πελάτης','πελάτες')}`,
+lastVisit:(d,a)=>`Τελευταία επίσκεψη ${d} (${a})`,noVisits:'Καμία επίσκεψη ακόμα',nextOn:d=>`επόμενο ${d}`,dueBack:'ώρα να ξανάρθει',dueLong:s=>`ώρα να ξανάρθει: ${s} από την τελευταία επίσκεψη`,noMatch:'Κανένας πελάτης δεν ταιριάζει με την αναζήτηση.',noClients:'Δεν υπάρχουν ακόμα πελάτες.',
+pickClient:'Διαλέξτε πελάτη για να δείτε τα στοιχεία του.',emptyTitle:'Εδώ θα βρίσκονται οι πελάτες σας',emptyBody:'Προσθέστε όσους σας έχουν ήδη επισκεφτεί. Ο καθένας παίρνει έναν αριθμό, π.χ. #0001, ώστε δύο άτομα με το ίδιο όνομα να μη μπερδεύονται ποτέ.',
+since:d=>`Πελάτης από ${d}`,added:d=>`Προστέθηκε ${d}`,nVisits:n=>`${n} ${PL(n,'επίσκεψη','επισκέψεις')}`,lastShort:(d,a)=>`τελευταία ${d} (${a})`,usually:s=>`συνήθως κάθε ${s}`,nextAt:(d,t)=>`επόμενο ${d} στις ${t}`,
+firstVisit:'πρώτη επίσκεψη',sameDay:'ίδια μέρα με την προηγούμενη επίσκεψη',afterPrev:s=>`${s} μετά την προηγούμενη επίσκεψη`,remove:'Διαγραφή',allClients:'‹ Όλοι οι πελάτες',contact:'Επικοινωνία',name:'Όνομα',notesH:'Σημειώσεις',newNote:'Νέα σημείωση',notePh:()=>'Γράψτε μια σημείωση…',
+addNote:'Προσθήκη σημείωσης',noNotes:'Δεν υπάρχουν σημειώσεις ακόμα.',appts:'Ραντεβού',bookAppt:'Νέο ραντεβού',comingUp:'Επόμενα',pastVisits:'Προηγούμενες επισκέψεις',nothingBooked:'Κανένα ραντεβού.',noPast:'Δεν έχουν καταγραφεί προηγούμενες επισκέψεις. Για να προσθέσετε μία, πατήστε «Νέο ραντεβού» και διαλέξτε παλαιότερη ημερομηνία.',
+delConfirm:(n,c)=>`Να διαγραφεί ο πελάτης ${n} μαζί με ${c} ραντεβού;`,keep:'Άκυρο',delClient:'Διαγραφή πελάτη',
+apEdit:'Ραντεβού',tapAgain:'Πατήστε ξανά για διαγραφή',newClientNote:'νέος πελάτης',firstFor:()=>'Πρώτη επίσκεψη αυτού του πελάτη.',
+prevLine:(p,d,a,g,v)=>`${p?'Προηγούμενη επίσκεψη':'Προηγούμενο ραντεβού'}: ${d} (${a}). Αυτό είναι ${g===0?'την ίδια μέρα':`${span(g)} μετά`}${v?` · συνήθως κάθε ${span(v)}`:''}.`,
+addNew:v=>`+ Προσθήκη «${v}» ως νέου πελάτη`,noClientsType:'Δεν υπάρχουν ακόμα πελάτες. Γράψτε ένα όνομα για να προσθέσετε.',taken:n=>` (κλεισμένη: ${n})`,otherTime:'Άλλη ώρα…',
+overlap:l=>`Συμπίπτει με ${l}.`,at:(n,t)=>`${n} στις ${t}`,and:' και ',notWorkDay:w=>`Η μέρα (${w}) δεν είναι εργάσιμη για εσάς.`,outside:(s,e)=>`Είναι εκτός ωραρίου (${s}–${e}).`,
+errChoose:'Διαλέξτε πρώτα πελάτη.',errDate:'Διαλέξτε ημερομηνία.',errTime:'Διαλέξτε ώρα.',apptDeleted:n=>`Το ραντεβού διαγράφηκε (${n}).`,addedAs:(n,i)=>`${n}: προστέθηκε ως ${i}.`,
+toastBooked:(n,d,t)=>`Κλείστηκε ραντεβού: ${n}, ${d} στις ${t}.`,toastAdded:(n,d,t)=>`Καταχωρίστηκε επίσκεψη: ${n}, ${d} στις ${t}.`,apptSaved:'Το ραντεβού αποθηκεύτηκε.',
+already:'Υπάρχει ήδη στην ατζέντα:',samePhone:' (ίδιο τηλέφωνο)',openId:i=>`Άνοιγμα ${i}`,errName:'Γράψτε πρώτα ένα όνομα.',noteAdded:'Η σημείωση προστέθηκε.',noteRemoved:'Η σημείωση διαγράφηκε.',deletedName:n=>`Διαγράφηκε: ${n}.`,saved:'Αποθηκεύτηκε.',
+where_demo:'Βλέπετε παραδείγματα πελατών, οπότε τίποτα δεν αποθηκεύεται.',where_db:'Αποθηκεύεται στον λογαριασμό σας στο Claude, σε ιδιωτικό χώρο που δεν βλέπουν οι άλλοι που ανοίγουν αυτή τη σελίδα. Ανοίξτε τη σελίδα σε οποιαδήποτε συσκευή συνδέεστε και η ατζέντα σας είναι εκεί.',
+where_mem:'Αυτός ο browser δεν κρατά τίποτα. Κατεβάστε ή αντιγράψτε ένα αντίγραφο ασφαλείας πριν κλείσετε τη σελίδα.',where_sa:'Αποθηκεύεται μόνο σε αυτόν τον browser, σε αυτή τη συσκευή. Άλλος browser ή άλλη συσκευή δεν τη βλέπει, και η διαγραφή των δεδομένων περιήγησης τη σβήνει, οπότε κατεβάζετε κάθε τόσο ένα αντίγραφο ασφαλείας. Για να τη μεταφέρετε σε άλλη συσκευή, κάντε εκεί επαναφορά του αντιγράφου.',
+where_kept:'Ο browser έχει επίσης δεχτεί να μην τη σβήσει μόνος του για να ελευθερώσει χώρο.',where_local:'Αποθηκεύεται μόνο σε αυτόν τον browser. Άλλος browser ή άλλη συσκευή δεν τη βλέπει, και η διαγραφή των δεδομένων περιήγησης τη σβήνει, οπότε κρατάτε αντίγραφο ασφαλείας. Για αποθήκευση στον λογαριασμό σας στο Claude, ζητήστε δικαίωμα επεξεργασίας από όποιον μοιράστηκε τη σελίδα.',
+errDay:'Η λήξη πρέπει να είναι τουλάχιστον μία θέση ραντεβού μετά την έναρξη.',settingsSaved:'Οι ρυθμίσεις αποθηκεύτηκαν.',
+csvHead:()=>['Αριθμός','Ονοματεπώνυμο','Τηλέφωνο','Email','Επισκέψεις','Τελευταία επίσκεψη','Μέρες από την τελευταία επίσκεψη','Συνήθως κάθε (μέρες)','Επόμενο ραντεβού','Σημειώσεις'],
+savedDl:'Αποθηκεύτηκε στις Λήψεις.',dlFail:'Η λήψη δεν ολοκληρώθηκε. Δοκιμάστε «Αντιγραφή ως κείμενο».',dlCancel:'Η λήψη ακυρώθηκε.',hostNo:'Αυτή η εφαρμογή δεν μπορεί να αποθηκεύσει αρχεία. Ανοίξτε τη σελίδα σε browser για λήψη.',
+lastBackup:(d,n)=>`Τελευταίο αντίγραφο: ${d} (${n===0?'σήμερα':n===1?'χθες':`πριν από ${n} μέρες`}).`,noBackupYet:'Δεν έχει γίνει ακόμα αντίγραφο ασφαλείας.',copied:'Το αντίγραφο αντιγράφηκε. Επικολλήστε το σε ένα email ή σημείωμα προς τον εαυτό σας.',copyFail:'Η αντιγραφή δεν έγινε εδώ. Δοκιμάστε «Λήψη αντιγράφου ασφαλείας».',
+notBackup:'Αυτό δεν μοιάζει με αντίγραφο ασφαλείας της ατζέντας.',restoringC:n=>`Επαναφορά… ${n} πελάτες`,restoringA:n=>`Επαναφορά… ${n} ραντεβού`,restored:(c,a)=>`Επανήλθαν ${c} πελάτες και ${a} ραντεβού.`,undo:'Αναίρεση'
+}};
+function tx(k,...a){const D_=I[lang]||I.en,v=k in D_?D_[k]:I.en[k];if(v===undefined){console.error('i18n missing: '+k);return k}return typeof v==='function'?v(...a):v}
+function applyLang(){document.documentElement.lang=lang;document.title=tx('title');
+  $$('[data-t]').forEach(e=>{e.textContent=tx(e.dataset.t)});$$('[data-tp]').forEach(e=>{e.placeholder=tx(e.dataset.tp)});$$('[data-ta]').forEach(e=>{e.setAttribute('aria-label',tx(e.dataset.ta))});
+  const wd=fmt({weekday:'short'});byId('dow').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${esc(wd(new Date(2026,10,30+i)))}</span>`).join('');
+  $$('#seDays label').forEach(l=>{l.textContent=wd(new Date(2026,10,29+(+l.htmlFor.slice(2))))});
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)))}
+function setLang(l){if(l!=='en'&&l!=='el')return;lang=l;try{localStorage.setItem('clientbook.lang',l)}catch(e){}if(D)D=makeDemo();applyLang();render()}
 
 /* ---------- saving ---------- */
 function lsLoad(){try{const r=localStorage.getItem(LS);return r?JSON.parse(r):null}catch(e){return null}}
@@ -400,9 +498,9 @@ function write(ref,body){const go=()=>body?ref.set(body):ref.delete();
     if(e&&e.code==='unavailable'){await sleep(500+Math.random()*700);try{await go();return}catch(e2){e=e2}}writeFailed(e)}});
   chains[ref.path]=p;return p}
 function writeFailed(e){const c=e&&e.code;
-  if(c==='quota_exceeded'){toast('Your book is full. Delete some old appointments, then try again.');return}
-  if(c==='resource_exhausted'){toast('That was a lot at once. Give it a moment and try again.');return}
-  if(mode==='db')goLocal("This page can't save to your account, so your changes are kept in this browser.")}
+  if(c==='quota_exceeded'){toast(tx('quota'));return}
+  if(c==='resource_exhausted'){toast(tx('tooFast'));return}
+  if(mode==='db')goLocal('noAccount')}
 function persist(kind,id,body){if(D)return;
   if(mode==='loading'){pending.push([kind,id,body]);return}
   if(mode==='db'){const ref=kind==='b'?bookRef:(kind==='c'?cliCol:apCol).doc(id);return write(ref,body?JSON.parse(JSON.stringify(body)):null)}
@@ -428,7 +526,7 @@ function goLocal(why){if(mode==='local'||mode==='memory')return;subs.forEach(u=>
 function startDb(uid){mode='db';bookRef=db.doc(`data/users/${uid}/book`);cliCol=bookRef.collection('clients');apCol=bookRef.collection('appts');
   const ok={b:false,c:false,a:false};const timer=setTimeout(()=>{if(!loaded){slow=true;render()}},10000);
   const fin=()=>{if(!loaded&&ok.b&&ok.c&&ok.a){loaded=true;slow=false;clearTimeout(timer);checkLeftover()}render()};
-  const fail=e=>{clearTimeout(timer);if(mode!=='db')return;goLocal(e&&e.code==='revoked'?'Changes are now kept in this browser.':"Your saved book couldn't be opened, so changes are kept in this browser.")};
+  const fail=e=>{clearTimeout(timer);if(mode!=='db')return;goLocal(e&&e.code==='revoked'?'revoked':'openFail')};
   subs.push(bookRef.onSnapshot(s=>{if(s.exists)R.book={...DEF,...s.data()};if(!s.metadata.fromCache)ok.b=true;fin()},fail));
   subs.push(cliCol.onSnapshot(qs=>{const o={};for(const d of qs.docs){const v=d.data();if(okClient(v))o[d.id]={...v,id:d.id}}R.clients=o;if(!qs.metadata.fromCache)ok.c=true;fin()},fail));
   subs.push(apCol.onSnapshot(qs=>{const o={};for(const d of qs.docs){const v=d.data();if(okAppt(v))o[d.id]={...v,id:d.id}}R.appts=o;if(!qs.metadata.fromCache)ok.a=true;fin()},fail));
@@ -449,7 +547,7 @@ async function moveLocal(){const p=lsLoad();if(!p)return;const map={};let moved=
     let nc={...c};if(cur){const n=await newNo();nc={...c,no:n,id:'c'+n}}
     map[c.id]=nc.id;putClient(nc);if(nc.no>(+R.book.lastNo||0))R.book={...R.book,lastNo:+nc.no};moved++}
   let ma=0;for(const a of Object.values(p.appts||{})){if(!okAppt(a)||R.appts[a.id])continue;putAppt({...a,clientId:map[a.clientId]||a.clientId});ma++}
-  putBook();try{localStorage.removeItem(LS)}catch(e){}leftover=null;render();toast(`Moved ${moved} clients and ${ma} appointments into your book.`)}
+  putBook();try{localStorage.removeItem(LS)}catch(e){}leftover=null;render();toast(tx('moved',moved,ma))}
 
 /* ---------- drawing ---------- */
 function render(){const a=document.activeElement,keep=a&&a.id&&byId('viewCal').parentNode.contains(a)?{id:a.id,v:'value' in a?a.value:null,s:a.selectionStart,e:a.selectionEnd}:null;
@@ -459,15 +557,15 @@ function render(){const a=document.activeElement,keep=a&&a.id&&byId('viewCal').p
   renderNotice();if(view==='cal'){renderMonth();renderDay();renderUpcoming()}else renderClients();
   if(keep){const el=byId(keep.id);if(el&&el!==document.activeElement){if(keep.v!=null&&el.value!==keep.v&&el.tagName!=='BUTTON')el.value=keep.v;el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}}
 
-function renderNotice(){const s=st(),empty=!Object.keys(s.clients).length&&!Object.keys(s.appts).length,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;let h='',bd=null;
-  if(D)h=`<p>You're looking at example clients. Nothing you do here is saved.</p><button class="btn sm pri" data-act="leaveDemo">Back to my book</button>`;
-  else if(!loaded)h=`<p>${slow?"Can't reach your saved book yet. Still trying…":'Opening your book…'}</p>`;
-  else if(leftover)h=`<p>${pl(leftover.c,'client')} and ${pl(leftover.a,'appointment')} were saved in this browser earlier.</p><button class="btn sm pri" data-act="moveLocal">Move them into my book</button>`;
-  else if(empty)h=`<p>Start by adding the clients who've already visited you. Each one gets its own number automatically.</p><button class="btn sm pri" data-act="newClient">Add a client</button><button class="btn sm" data-act="demo">Try it with example clients</button>`;
-  else if(mode==='memory')h=`<p>This browser isn't keeping your changes. Download a backup before you close the page.</p><button class="btn sm pri" data-act="backupNow">Download backup</button>`;
-  else if(bd=backupDue())h=`<p>${bd.days==null?"You haven't made a backup yet. One click keeps a copy of your book safe in case this browser ever loses it.":`Your last backup was ${bd.days} days ago. Make a fresh one so your latest clients and visits are safe too.`}</p><button class="btn sm pri" data-act="backupNow">Download backup</button><button class="btn sm" data-act="snooze">Remind me tomorrow</button>`;
-  else if(iosTip())h=`<p>Add this page to your Home Screen and always open it from there: tap the Share button, then Add to Home Screen. Safari clears saved data from websites left unopened for a week, but not from Home Screen apps.</p><button class="btn sm" data-act="tipOff">Got it</button>`;
-  else if(mode==='local'&&whyLocal)h=`<p>${esc(whyLocal)}</p><button class="btn sm" data-act="settings">Back up</button>`;
+function renderNotice(){const s=st(),empty=!Object.keys(s.clients).length&&!Object.keys(s.appts).length,B=(act,k,pri)=>`<button class="btn sm${pri?' pri':''}" data-act="${act}">${esc(tx(k))}</button>`,P=m=>`<p>${esc(m)}</p>`;let h='',bd=null;
+  if(D)h=P(tx('demoOn'))+B('leaveDemo','backToBook',1);
+  else if(!loaded)h=P(tx(slow?'loadingSlow':'loading'));
+  else if(leftover)h=P(tx('leftover',leftover.c,leftover.a))+B('moveLocal','moveThem',1);
+  else if(empty)h=P(tx('welcome'))+B('newClient','addClient',1)+B('demo','tryDemo');
+  else if(mode==='memory')h=P(tx('memoryWarn'))+B('backupNow','dlBackup',1);
+  else if(bd=backupDue())h=P(bd.days==null?tx('backupNever'):tx('backupOld',bd.days))+B('backupNow','dlBackup',1)+B('snooze','remindTomorrow');
+  else if(iosTip())h=P(tx('iosTip'))+B('tipOff','gotIt');
+  else if(mode==='local'&&whyLocal)h=P(tx('why_'+whyLocal))+B('settings','backUp');
   byId('notice').hidden=!h;byId('noticeIn').innerHTML=h}
 
 function renderMonth(){const[y,m]=vm.split('-').map(Number),first=new Date(y,m-1,1),off=(first.getDay()+6)%7,dim=new Date(y,m,0).getDate(),rows=Math.ceil((off+dim)/7);
@@ -477,11 +575,11 @@ function renderMonth(){const[y,m]=vm.split('-').map(Number),first=new Date(y,m-1
   for(let i=0;i<rows*7;i++){const d=new Date(y,m-1,1-off+i),k=ymd(d),list=by[k]||[],n=list.length;
     const cls=['d',d.getMonth()!==m-1&&'out',!days.includes(d.getDay())&&'off',k===t&&'today',k===sel&&'sel'].filter(Boolean).join(' ');
     const dots=list.slice(0,4).map(a=>`<i class="${k<t||a.status!=='booked'?'p':''}"></i>`).join('')+(n>4?'<i class="more"></i>':'');
-    h+=`<button id="d-${k}" class="${cls}" data-day="${k}" aria-label="${esc(fLong(d))}${n?`, ${n} appointment${n>1?'s':''}`:''}"${k===sel?' aria-current="date"':''}><span>${d.getDate()}</span><span class="dots">${dots}</span></button>`}
+    h+=`<button id="d-${k}" class="${cls}" data-day="${k}" aria-label="${esc(fLong(d))}${n?`, ${esc(tx('nAppts',n))}`:''}"${k===sel?' aria-current="date"':''}><span>${d.getDate()}</span><span class="dots">${dots}</span></button>`}
   byId('grid').innerHTML=h}
 
 function card(a){const c=st().clients[a.clientId],e=mins(a.start)+len(a);
-  return `<button id="ap-${esc(a.id)}" class="card ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="nm">${esc(c?c.name:'Unknown client')}</span><span class="mt">${c?esc(fid(c.no))+' · ':''}${esc(a.start)}–${hm(e)}${a.status!=='booked'&&STATUS[a.status]?` · <em>${STATUS[a.status]}</em>`:''}</span>${a.note?`<span class="nt">${esc(a.note)}</span>`:''}</button>`}
+  return `<button id="ap-${esc(a.id)}" class="card ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="nm">${esc(c?c.name:tx('unknown'))}</span><span class="mt">${c?esc(fid(c.no))+' · ':''}${esc(a.start)}–${hm(e)}${a.status!=='booked'&&STATUS[a.status]?` · <em>${esc(tx('st_'+a.status))}</em>`:''}</span>${a.note?`<span class="nt">${esc(a.note)}</span>`:''}</button>`}
 
 function renderDay(){const d=pd(sel),t=today(),s=cfg(),list=apptsOn(sel),block=list.filter(a=>a.status!=='cancelled');
   const times=[...new Set([...slotsFor(),...list.map(a=>mins(a.start))])].sort((a,b)=>a-b);
@@ -490,56 +588,56 @@ function renderDay(){const d=pd(sel),t=today(),s=cfg(),list=apptsOn(sel),block=l
   for(const m of times){const starting=list.filter(a=>mins(a.start)===m),cover=block.find(a=>mins(a.start)<m&&m<mins(a.start)+len(a));
     let cell=starting.map(card).join('');
     if(!starting.some(a=>a.status!=='cancelled')){
-      if(cover)cell+=`<button class="cont" id="co-${m}" data-appt="${esc(cover.id)}">${esc(cname(cover.clientId))} until ${hm(mins(cover.start)+len(cover))}</button>`;
-      else{free++;cell+=`<button id="s-${m}" class="free" data-slot="${m}" aria-label="Book ${hm(m)}"><span>Free</span><b>+ Book</b></button>`}}
+      if(cover)cell+=`<button class="cont" id="co-${m}" data-appt="${esc(cover.id)}">${esc(tx('until',cname(cover.clientId),hm(mins(cover.start)+len(cover))))}</button>`;
+      else{free++;cell+=`<button id="s-${m}" class="free" data-slot="${m}" aria-label="${esc(tx('bookAria',hm(m)))}"><span>${esc(tx('free'))}</span><b>${esc(tx('plusBook'))}</b></button>`}}
     h+=`<li class="${m===nowRow?'now':''}"><time><span>${hm(m)}</span></time><div class="cell">${cell}</div></li>`}
-  byId('slots').innerHTML=h||'<li class="empty">No time slots on this day. Set your working hours in Settings.</li>';
+  byId('slots').innerHTML=h||`<li class="empty">${esc(tx('noSlots'))}</li>`;
   byId('dayTitle').textContent=fLong(d);
   const n=block.length,off=!s.days.includes(d.getDay());
-  byId('daySub').textContent=[sel===t?'Today':'',off?'Not a working day':'',`${n} appointment${n===1?'':'s'}`,`${free} free slot${free===1?'':'s'}`].filter(Boolean).join(' · ');
+  byId('daySub').textContent=[sel===t?tx('today'):'',off?tx('notWorking'):'',tx('nAppts',n),tx('nFree',free)].filter(Boolean).join(' · ');
   if(lastDay&&lastDay!==sel&&!calm()){const p=byId('dayPage');p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}lastDay=sel}
 
 function renderUpcoming(){const t=today(),n=nowMin();
   const up=Object.values(st().appts).filter(a=>a.status==='booked'&&(a.date>t||(a.date===t&&mins(a.start)>=n))).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start)).slice(0,6);
-  byId('upcoming').innerHTML=up.length?up.map(a=>`<li><button id="up-${esc(a.id)}" data-goto="${esc(a.date)}"><span class="when">${esc(a.date===t?'Today':fShort(a.date))} · ${esc(a.start)}</span><span class="who">${esc(cname(a.clientId))}</span></button></li>`).join(''):'<li class="muted">Nothing booked ahead yet.</li>'}
+  byId('upcoming').innerHTML=up.length?up.map(a=>`<li><button id="up-${esc(a.id)}" data-goto="${esc(a.date)}"><span class="when">${esc(a.date===t?tx('today'):fShort(a.date))} · ${esc(a.start)}</span><span class="who">${esc(cname(a.clientId))}</span></button></li>`).join(''):`<li class="muted">${esc(tx('nothingAhead'))}</li>`}
 
 function renderClients(){const s=st(),S2=stats(),qq=norm(q),all=Object.values(s.clients);
-  const sorters={name:(a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}),id:(a,b)=>a.no-b.no,recent:(a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||'')||a.no-b.no,
+  const sorters={name:(a,b)=>a.name.localeCompare(b.name,lang,{sensitivity:'base'}),id:(a,b)=>a.no-b.no,recent:(a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||'')||a.no-b.no,
     since:(a,b)=>((S2[a.id]||{}).last||'9999').localeCompare((S2[b.id]||{}).last||'9999')||a.no-b.no};
   const list=all.filter(c=>matches(c,qq)).sort(sorters[sortBy]||sorters.name);
   if(cid&&!s.clients[cid]){cid=null;showDetail=false}
   if(!cid&&list.length&&!narrow())cid=list[0].id;
-  byId('cliCount').textContent=qq?`${list.length} of ${all.length}`:`${all.length} client${all.length===1?'':'s'}`;
-  byId('clientList').innerHTML=list.map(c=>{const x=S2[c.id]||{},sub=[x.last?`Last visit ${fDM(x.last)} (${ago(x.last)})`:'No visits yet',x.next?`next ${fDM(x.next)}`:''].filter(Boolean).join(' · ');
-    return `<li><button id="li-${esc(c.id)}" class="ci${c.id===cid?' on':''}" data-client="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span><b>${esc(c.name)}</b><small>${esc(sub)}${x.due?' · <span class="due">due back</span>':''}</small></span></button></li>`}).join('')
-    ||`<li class="muted">${qq?'No client matches that search.':'No clients yet.'}</li>`;
+  byId('cliCount').textContent=qq?tx('countOf',list.length,all.length):tx('nClients',all.length);
+  byId('clientList').innerHTML=list.map(c=>{const x=S2[c.id]||{},sub=[x.last?tx('lastVisit',fDM(x.last),ago(x.last)):tx('noVisits'),x.next?tx('nextOn',fDM(x.next)):''].filter(Boolean).join(' · ');
+    return `<li><button id="li-${esc(c.id)}" class="ci${c.id===cid?' on':''}" data-client="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span><b>${esc(c.name)}</b><small>${esc(sub)}${x.due?` · <span class="due">${esc(tx('dueBack'))}</span>`:''}</small></span></button></li>`}).join('')
+    ||`<li class="muted">${esc(qq?tx('noMatch'):tx('noClients'))}</li>`;
   byId('viewCli').classList.toggle('detailOpen',!!(cid&&showDetail));renderDetail(S2)}
 
-function arow(a,extra){return `<li><button id="ar-${esc(a.id)}" class="arow ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="ad">${esc(fFull(a.date))}</span><span class="as">${a.status==='booked'?'Booked':`<em>${STATUS[a.status]||''}</em>`}</span><span class="at">${esc(a.start)} · ${esc(dur(len(a)))}${extra?` · ${esc(extra)}`:''}</span>${a.note?`<span class="an">${esc(a.note)}</span>`:''}</button></li>`}
+function arow(a,extra){return `<li><button id="ar-${esc(a.id)}" class="arow ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="ad">${esc(fFull(a.date))}</span><span class="as">${a.status==='booked'?esc(tx('st_booked')):`<em>${STATUS[a.status]?esc(tx('st_'+a.status)):''}</em>`}</span><span class="at">${esc(a.start)} · ${esc(dur(len(a)))}${extra?` · ${esc(extra)}`:''}</span>${a.note?`<span class="an">${esc(a.note)}</span>`:''}</button></li>`}
 
 function renderDetail(S2){const el=byId('detail'),c=st().clients[cid];
-  if(!c){el.innerHTML=Object.keys(st().clients).length?'<p class="muted">Pick a client to see their details.</p>':`<h2 style="font-size:32px;margin-bottom:10px">Your clients will live here</h2><p style="max-width:52ch;margin-bottom:16px">Add the people who've visited you before. Each one gets a number like #0001, so two people with the same name never get mixed up.</p><button class="btn pri" data-act="newClient">Add a client</button>`;return}
+  if(!c){el.innerHTML=Object.keys(st().clients).length?`<p class="muted">${esc(tx('pickClient'))}</p>`:`<h2 style="font-size:32px;margin-bottom:10px">${esc(tx('emptyTitle'))}</h2><p style="max-width:52ch;margin-bottom:16px">${esc(tx('emptyBody'))}</p><button class="btn pri" data-act="newClient">${esc(tx('addClient'))}</button>`;return}
   const x=S2[c.id]||{visits:0},mine=Object.values(st().appts).filter(a=>a.clientId===c.id).sort((p,r)=>(r.date+r.start).localeCompare(p.date+p.start));
-  const fut=mine.filter(a=>!started(a)).reverse(),past=mine.filter(a=>started(a)),first=c.name.split(' ')[0];
-  const meta=[x.first?`Client since ${fMY(x.first)}`:c.createdAt?`Added ${fDate(new Date(c.createdAt))}`:'',`${x.visits} visit${x.visits===1?'':'s'}`,x.last?`last ${fDM(x.last)} (${ago(x.last)})`:'',x.avg?`usually every ${span(x.avg)}`:'',x.next?`next ${fShort(x.next)} at ${x.next.slice(11)}`:''].filter(Boolean).join(' · ');
-  const gaps=gapsFor(c.id),gapText=a=>gaps[a.id]==null?'':gaps[a.id]<0?'first visit':gaps[a.id]===0?'same day as the previous visit':`${span(gaps[a.id])} after the previous visit`;
-  const notes=(c.notes||[]).map(n=>`<li><div class="nd"><span>${esc(fDate(new Date(n.at)))}</span><button class="x" data-note="${esc(n.id)}">Remove</button></div><p>${esc(n.text)}</p></li>`).join('');
-  el.innerHTML=`<button class="btn sm back" data-act="back">‹ All clients</button>
-  <div class="dh"><span class="bigid">${esc(fid(c.no))}</span><div><h2>${esc(c.name)}</h2><p>${esc(meta)}${x.due?` · <span class="due">due back: ${esc(span(x.since))} since the last visit</span>`:''}</p></div></div>
+  const fut=mine.filter(a=>!started(a)).reverse(),past=mine.filter(a=>started(a));
+  const meta=[x.first?tx('since',fMY(x.first)):c.createdAt?tx('added',fDate(new Date(c.createdAt))):'',tx('nVisits',x.visits),x.last?tx('lastShort',fDM(x.last),ago(x.last)):'',x.avg?tx('usually',span(x.avg)):'',x.next?tx('nextAt',fShort(x.next),x.next.slice(11)):''].filter(Boolean).join(' · ');
+  const gaps=gapsFor(c.id),gapText=a=>gaps[a.id]==null?'':gaps[a.id]<0?tx('firstVisit'):gaps[a.id]===0?tx('sameDay'):tx('afterPrev',span(gaps[a.id]));
+  const notes=(c.notes||[]).map(n=>`<li><div class="nd"><span>${esc(fDate(new Date(n.at)))}</span><button class="x" data-note="${esc(n.id)}">${esc(tx('remove'))}</button></div><p>${esc(n.text)}</p></li>`).join('');
+  el.innerHTML=`<button class="btn sm back" data-act="back">${esc(tx('allClients'))}</button>
+  <div class="dh"><span class="bigid">${esc(fid(c.no))}</span><div><h2>${esc(c.name)}</h2><p>${esc(meta)}${x.due?` · <span class="due">${esc(tx('dueLong',span(x.since)))}</span>`:''}</p></div></div>
   <div class="dgrid"><div>
-    <h3>Contact</h3>
-    <div class="f"><label for="cName">Name</label><input id="cName" type="text" data-field="name" value="${esc(c.name)}"></div>
-    <div class="two"><div class="f"><label for="cPhone">Phone</label><input id="cPhone" type="tel" data-field="phone" value="${esc(c.phone||'')}"></div><div class="f"><label for="cEmail">Email</label><input id="cEmail" type="email" data-field="email" value="${esc(c.email||'')}"></div></div>
-    <h3 style="margin-top:12px">Notes</h3>
-    <div class="f"><label for="noteText" class="sr">New note</label><textarea id="noteText" rows="3" placeholder="Write a note about ${esc(first)}">${esc(noteDraft)}</textarea></div>
-    <button class="btn sm pri" id="bAddNote" data-act="addNote">Add note</button>
-    <ul class="notes">${notes||'<li class="muted">No notes yet.</li>'}</ul>
+    <h3>${esc(tx('contact'))}</h3>
+    <div class="f"><label for="cName">${esc(tx('name'))}</label><input id="cName" type="text" data-field="name" value="${esc(c.name)}"></div>
+    <div class="two"><div class="f"><label for="cPhone">${esc(tx('phone'))}</label><input id="cPhone" type="tel" data-field="phone" value="${esc(c.phone||'')}"></div><div class="f"><label for="cEmail">${esc(tx('email'))}</label><input id="cEmail" type="email" data-field="email" value="${esc(c.email||'')}"></div></div>
+    <h3 style="margin-top:12px">${esc(tx('notesH'))}</h3>
+    <div class="f"><label for="noteText" class="sr">${esc(tx('newNote'))}</label><textarea id="noteText" rows="3" placeholder="${esc(tx('notePh',c.name.split(' ')[0]))}">${esc(noteDraft)}</textarea></div>
+    <button class="btn sm pri" id="bAddNote" data-act="addNote">${esc(tx('addNote'))}</button>
+    <ul class="notes">${notes||`<li class="muted">${esc(tx('noNotes'))}</li>`}</ul>
   </div><div>
-    <div class="h3row"><h3>Appointments</h3><button class="btn sm pri" id="bBookFor" data-act="bookFor">Book appointment</button></div>
-    <h4>Coming up</h4><ul class="alist">${fut.map(a=>arow(a,ago(a.date))).join('')||'<li class="muted">Nothing booked.</li>'}</ul>
-    <h4>Past visits</h4><ul class="alist">${past.map(a=>arow(a,gapText(a))).join('')||'<li class="muted">No past visits recorded. Use Book appointment with an earlier date to add one.</li>'}</ul>
+    <div class="h3row"><h3>${esc(tx('appts'))}</h3><button class="btn sm pri" id="bBookFor" data-act="bookFor">${esc(tx('bookAppt'))}</button></div>
+    <h4>${esc(tx('comingUp'))}</h4><ul class="alist">${fut.map(a=>arow(a,ago(a.date))).join('')||`<li class="muted">${esc(tx('nothingBooked'))}</li>`}</ul>
+    <h4>${esc(tx('pastVisits'))}</h4><ul class="alist">${past.map(a=>arow(a,gapText(a))).join('')||`<li class="muted">${esc(tx('noPast'))}</li>`}</ul>
   </div></div>
-  <div class="danger">${confirmDel===c.id?`<p>Delete ${esc(c.name)} and their ${mine.length} appointment${mine.length===1?'':'s'}?</p><button class="btn redfill" id="bDelYes" data-act="delClientYes">Delete</button><button class="btn" data-act="delClientNo">Keep</button>`:`<button class="btn red" id="bDel" data-act="delClient">Delete client</button>`}</div>`}
+  <div class="danger">${confirmDel===c.id?`<p>${esc(tx('delConfirm',c.name,mine.length))}</p><button class="btn redfill" id="bDelYes" data-act="delClientYes">${esc(tx('del'))}</button><button class="btn" data-act="delClientNo">${esc(tx('keep'))}</button>`:`<button class="btn red" id="bDel" data-act="delClient">${esc(tx('delClient'))}</button>`}</div>`}
 
 /* ---------- appointment editor ---------- */
 function firstFree(date){const k=cfg().slot,bl=apptsOn(date).filter(a=>a.status!=='cancelled'),nm=date===today()?nowMin():-1,sl=slotsFor();
@@ -548,33 +646,33 @@ function openAppt(o){const s=st();
   if(o.id&&s.appts[o.id])ed={...s.appts[o.id],isNew:false};
   else{const date=o.date||sel;ed={id:null,isNew:true,clientId:o.clientId||'',newName:'',date,start:o.start||firstFree(date),mins:cfg().slot,status:'booked',note:''};ed.status=started(ed)?'done':'booked'}
   stTouched=!ed.isNew;delArm=false;busy=false;
-  byId('apTitle').textContent=ed.isNew?'New appointment':'Appointment';byId('apDate').value=ed.date;byId('apNote').value=ed.note||'';byId('apQ').value='';
-  byId('apDel').hidden=ed.isNew;byId('apDel').textContent='Delete';byId('apErr').hidden=true;byId('apTimeOther').hidden=true;
+  byId('apTitle').textContent=ed.isNew?tx('newAppt'):tx('apEdit');byId('apDate').value=ed.date;byId('apNote').value=ed.note||'';byId('apQ').value='';
+  byId('apDel').hidden=ed.isNew;byId('apDel').textContent=tx('del');byId('apErr').hidden=true;byId('apTimeOther').hidden=true;
   fillWho();fillTimes();setStatus(ed.status);warn();dA.showModal();if(!ed.clientId&&!ed.newName)byId('apQ').focus()}
 function fillWho(){const c=st().clients[ed.clientId],has=!!(c||ed.newName);byId('apChip').hidden=!has;byId('apQwrap').hidden=has;
-  if(has){byId('apChipId').textContent=c?fid(c.no):fid(guessNo());byId('apChipName').textContent=c?c.name:ed.newName;byId('apChipNote').textContent=c?'':'new client'}else sug();lastInfo()}
+  if(has){byId('apChipId').textContent=c?fid(c.no):fid(guessNo());byId('apChipName').textContent=c?c.name:ed.newName;byId('apChipNote').textContent=c?'':tx('newClientNote')}else sug();lastInfo()}
 function lastInfo(){const el=byId('apLast'),c=st().clients[ed.clientId];if(!c||!DATE.test(ed.date)){el.hidden=true;return}
   const k=ed.date+' '+ed.start,prev=Object.values(st().appts).filter(a=>a.clientId===c.id&&a.id!==ed.id&&a.status!=='cancelled'&&a.status!=='noshow'&&(a.date+' '+a.start)<k).sort((x,y)=>(y.date+y.start).localeCompare(x.date+x.start))[0];
   const x=stats()[c.id]||{};el.hidden=false;
-  if(!prev){el.textContent=`First visit for ${c.name.split(' ')[0]}.`;return}
+  if(!prev){el.textContent=tx('firstFor',c.name.split(' ')[0]);return}
   const gap=dd(prev.date,ed.date);
-  el.textContent=`${started(prev)?'Previous visit':'Previous booking'}: ${fFull(prev.date)} (${ago(prev.date)}). This one is ${gap===0?'on the same day':`${span(gap)} later`}${x.avg?`; usually every ${span(x.avg)}`:''}.`}
+  el.textContent=tx('prevLine',started(prev),fFull(prev.date),ago(prev.date),gap,x.avg)}
 function sug(){const v=byId('apQ').value,qq=norm(v),S2=stats(),all=Object.values(st().clients);
   const list=(qq?all.filter(c=>matches(c,qq)):all.sort((a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||''))).slice(0,6);
   let h=list.map(c=>`<li><button type="button" data-pick="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span>${esc(c.name)}${c.phone?` · ${esc(c.phone)}`:''}</span></button></li>`).join('');
-  if(v.trim()&&!/^#?\d+$/.test(qq)&&!all.some(c=>norm(c.name)===qq))h+=`<li><button type="button" class="new" data-newname="1">+ Add “${esc(v.trim())}” as a new client</button></li>`;
-  byId('apSug').innerHTML=h||'<li class="muted">No clients yet. Type a name to add one.</li>'}
+  if(v.trim()&&!/^#?\d+$/.test(qq)&&!all.some(c=>norm(c.name)===qq))h+=`<li><button type="button" class="new" data-newname="1">${esc(tx('addNew',v.trim()))}</button></li>`;
+  byId('apSug').innerHTML=h||`<li class="muted">${esc(tx('noClientsType'))}</li>`}
 function fillTimes(){const k=cfg().slot,others=apptsOn(ed.date).filter(a=>a.id!==ed.id&&a.status!=='cancelled');
   const times=[...new Set([...slotsFor(),mins(ed.start)])].sort((a,b)=>a-b);
-  byId('apTime').innerHTML=times.map(m=>{const t=others.find(a=>mins(a.start)<=m&&m<mins(a.start)+len(a));return `<option value="${hm(m)}"${hm(m)===ed.start?' selected':''}>${hm(m)}${t?` (taken: ${esc(cname(t.clientId))})`:''}</option>`}).join('')+'<option value="other">Other time…</option>';
+  byId('apTime').innerHTML=times.map(m=>{const t=others.find(a=>mins(a.start)<=m&&m<mins(a.start)+len(a));return `<option value="${hm(m)}"${hm(m)===ed.start?' selected':''}>${hm(m)}${t?esc(tx('taken',cname(t.clientId))):''}</option>`}).join('')+`<option value="other">${esc(tx('otherTime'))}</option>`;
   const lens=[];for(let i=1;i<=8&&k*i<=480;i++)lens.push(k*i);if(!lens.includes(+ed.mins))lens.push(+ed.mins);lens.sort((a,b)=>a-b);
   byId('apLen').innerHTML=lens.map(m=>`<option value="${m}"${m===+ed.mins?' selected':''}>${dur(m)}</option>`).join('')}
 function setStatus(s){const r=byId('st-'+s)||byId('st-booked');r.checked=true}
 function autoStatus(){if(stTouched||!ed.isNew)return;ed.status=started(ed)?'done':'booked';setStatus(ed.status)}
 function warn(){const s=cfg(),a=mins(ed.start),b=a+(+ed.mins||s.slot),msgs=[];
   const clash=ed.status==='cancelled'?[]:apptsOn(ed.date).filter(x=>x.id!==ed.id&&x.status!=='cancelled'&&mins(x.start)<b&&a<mins(x.start)+len(x));
-  if(clash.length)msgs.push(`Overlaps with ${clash.map(x=>`${cname(x.clientId)} at ${x.start}`).join(' and ')}.`);
-  if(DATE.test(ed.date)){const d=pd(ed.date);if(!s.days.includes(d.getDay()))msgs.push(`${fWd(d)} is not one of your working days.`);else if(a<mins(s.start)||b>mins(s.end))msgs.push(`This runs outside your working hours (${s.start}–${s.end}).`)}
+  if(clash.length)msgs.push(tx('overlap',clash.map(x=>tx('at',cname(x.clientId),x.start)).join(tx('and'))));
+  if(DATE.test(ed.date)){const d=pd(ed.date);if(!s.days.includes(d.getDay()))msgs.push(tx('notWorkDay',fWd(d)));else if(a<mins(s.start)||b>mins(s.end))msgs.push(tx('outside',s.start,s.end))}
   byId('apWarn').textContent=msgs.join(' ');byId('apWarn').hidden=!msgs.length}
 function showErr(id,m){const e=byId(id);e.textContent=m;e.hidden=!m}
 
@@ -586,106 +684,104 @@ byId('apTime').addEventListener('change',e=>{const v=e.target.value,o=byId('apTi
 byId('apTimeOther').addEventListener('change',e=>{if(TIME.test(e.target.value)){ed.start=e.target.value;autoStatus();warn();lastInfo()}});
 byId('apLen').addEventListener('change',e=>{ed.mins=+e.target.value;warn()});
 byId('apStatus').addEventListener('change',e=>{ed.status=e.target.value;stTouched=true;warn()});
-byId('apDel').addEventListener('click',()=>{if(!delArm){delArm=true;byId('apDel').textContent='Tap again to delete';return}
-  const a=st().appts[ed.id];dA.close();if(!a)return;dropAppt(a.id);render();toast(`Deleted ${cname(a.clientId)}'s appointment.`,()=>{putAppt(a);render()})});
+byId('apDel').addEventListener('click',()=>{if(!delArm){delArm=true;byId('apDel').textContent=tx('tapAgain');return}
+  const a=st().appts[ed.id];dA.close();if(!a)return;dropAppt(a.id);render();toast(tx('apptDeleted',cname(a.clientId)),()=>{putAppt(a);render()})});
 byId('apForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
-  if(!ed.clientId&&!ed.newName){const v=byId('apQ').value.trim();if(!v){showErr('apErr','Choose a client first.');byId('apQ').focus();return}
+  if(!ed.clientId&&!ed.newName){const v=byId('apQ').value.trim();if(!v){showErr('apErr',tx('errChoose'));byId('apQ').focus();return}
     const ex=Object.values(st().clients).find(c=>norm(c.name)===norm(v));if(ex)ed.clientId=ex.id;else ed.newName=v}
-  if(!DATE.test(ed.date)){showErr('apErr','Pick a date.');return}
-  if(!TIME.test(ed.start)){showErr('apErr','Pick a time.');return}
+  if(!DATE.test(ed.date)){showErr('apErr',tx('errDate'));return}
+  if(!TIME.test(ed.start)){showErr('apErr',tx('errTime'));return}
   busy=true;let clientId=ed.clientId,made=null;
   if(!clientId){made=await createClient({name:ed.newName});clientId=made.id}
   const now=new Date().toISOString(),a={id:ed.id||'a'+rid(),clientId,date:ed.date,start:ed.start,mins:+ed.mins||cfg().slot,status:ed.status,note:byId('apNote').value.trim(),createdAt:ed.createdAt||now,updatedAt:now};
   putAppt(a);busy=false;dA.close();sel=a.date;vm=a.date.slice(0,7);render();
-  toast(ed.isNew?`${made?`${made.name} added as ${fid(made.no)}. `:''}${a.status==='booked'?'Booked':'Added'} ${cname(clientId)} on ${fShort(a.date)} at ${a.start}.`:'Appointment saved.')});
+  toast(ed.isNew?(made?tx('addedAs',made.name,fid(made.no))+' ':'')+tx(a.status==='booked'?'toastBooked':'toastAdded',cname(clientId),fShort(a.date),a.start):tx('apptSaved'))});
 
 /* ---------- new client ---------- */
 function openClient(prefill){byId('ncForm').reset();byId('ncName').value=prefill||'';byId('ncNext').textContent=fid(guessNo());showErr('ncErr','');busy=false;dupCheck();dC.showModal();byId('ncName').focus()}
 function dupCheck(){const n=norm(byId('ncName').value),tail=x=>digits(x).slice(-8),p=tail(byId('ncPhone').value);
   const hits=Object.values(st().clients).filter(c=>(n&&norm(c.name)===n)||(p.length>=6&&tail(c.phone)===p)).slice(0,3);const box=byId('ncDup');box.hidden=!hits.length;
-  byId('ncSave').textContent=hits.length?'Save anyway':'Save client';
-  box.innerHTML=hits.length?`Already in your book: ${hits.map(c=>`<b>${esc(fid(c.no))} ${esc(c.name)}</b>${norm(c.name)===n?'':' (same phone)'}`).join(', ')}.<br>${hits.map(c=>`<button type="button" class="btn sm" data-open="${esc(c.id)}">Open ${esc(fid(c.no))}</button>`).join(' ')}`:''}
+  byId('ncSave').textContent=hits.length?tx('saveAnyway'):tx('saveClient');
+  box.innerHTML=hits.length?`${esc(tx('already'))} ${hits.map(c=>`<b>${esc(fid(c.no))} ${esc(c.name)}</b>${norm(c.name)===n?'':esc(tx('samePhone'))}`).join(', ')}.<br>${hits.map(c=>`<button type="button" class="btn sm" data-open="${esc(c.id)}">${esc(tx('openId',fid(c.no)))}</button>`).join(' ')}`:''}
 ['ncName','ncPhone'].forEach(i=>byId(i).addEventListener('input',dupCheck));
 byId('ncForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const name=byId('ncName').value.trim();
-  if(!name){showErr('ncErr','Add a name first.');byId('ncName').focus();return}
+  if(!name){showErr('ncErr',tx('errName'));byId('ncName').focus();return}
   busy=true;const c=await createClient({name,phone:byId('ncPhone').value,email:byId('ncEmail').value,note:byId('ncNote').value});busy=false;dC.close();
   if(e.submitter&&e.submitter.value==='book')openAppt({clientId:c.id,date:sel});else{view='cli';cid=c.id;showDetail=true;noteDraft='';render()}
-  toast(`${c.name} added as ${fid(c.no)}.`)});
+  toast(tx('addedAs',c.name,fid(c.no)))});
 
 /* ---------- client detail actions ---------- */
 function addNote(){const c=st().clients[cid],el=byId('noteText'),txt=(el?el.value:noteDraft).trim();if(!c||!txt)return;
-  putClient({...c,notes:[{id:rid(),at:new Date().toISOString(),text:txt},...(c.notes||[])]});noteDraft='';render();toast('Note added.')}
+  putClient({...c,notes:[{id:rid(),at:new Date().toISOString(),text:txt},...(c.notes||[])]});noteDraft='';render();toast(tx('noteAdded'))}
 function removeNote(nid){const c=st().clients[cid];if(!c)return;const old=c.notes||[];putClient({...c,notes:old.filter(n=>n.id!==nid)});render();
-  toast('Note removed.',()=>{const cur=st().clients[c.id];if(cur){putClient({...cur,notes:old});render()}})}
+  toast(tx('noteRemoved'),()=>{const cur=st().clients[c.id];if(cur){putClient({...cur,notes:old});render()}})}
 function deleteClient(){const c=st().clients[cid];if(!c)return;const aps=Object.values(st().appts).filter(a=>a.clientId===c.id);
   dropClient(c.id);aps.forEach(a=>dropAppt(a.id));cid=null;showDetail=false;confirmDel=null;render();
-  toast(`Deleted ${c.name}.`,()=>{putClient(c);aps.forEach(putAppt);cid=c.id;render()})}
+  toast(tx('deletedName',c.name),()=>{putClient(c);aps.forEach(putAppt);cid=c.id;render()})}
 byId('detail').addEventListener('change',e=>{const f=e.target.dataset.field,c=st().clients[cid];if(!f||!c)return;const v=e.target.value.trim();
-  if(f==='name'&&!v){e.target.value=c.name;return}if(v===(c[f]||''))return;putClient({...c,[f]:v});render();toast('Saved.')});
+  if(f==='name'&&!v){e.target.value=c.name;return}if(v===(c[f]||''))return;putClient({...c,[f]:v});render();toast(tx('saved'))});
 byId('detail').addEventListener('input',e=>{if(e.target.id==='noteText')noteDraft=e.target.value});
 byId('detail').addEventListener('keydown',e=>{if(e.target.id==='noteText'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();addNote()}});
 byId('q').addEventListener('input',e=>{q=e.target.value;renderClients()});
 byId('sort').addEventListener('change',e=>{sortBy=e.target.value;renderClients()});
 
 /* ---------- settings and backup ---------- */
-function whereText(){if(D)return"You're looking at example clients, so nothing is saved.";
-  if(mode==='db')return'Saved in your Claude account, in a private space that other people who can open this page cannot see. Open this page on any device you sign in on and your book is there.';
-  if(mode==='memory')return"This browser isn't keeping anything. Download or copy a backup before you close the page.";
-  if(standalone)return"Saved in this browser on this device only. Another browser or device won't see it, and clearing browsing data erases it, so download a backup now and then. To move to another device, restore that backup there."+(storageKept?" This browser has also agreed not to clear it on its own to free up space.":"");
-  return"Saved in this browser only. Another browser or device won't see it, and clearing browsing data erases it, so keep a backup. To save it in your Claude account instead, the person who shared this page can give you edit access.";}
-function openSettings(){const s=cfg();byId('seStart').value=s.start;byId('seEnd').value=s.end;const sl=byId('seSlot');if(![...sl.options].some(o=>+o.value===s.slot))sl.insertAdjacentHTML('beforeend',`<option value="${s.slot}">${dur(s.slot)}</option>`);sl.value=String(s.slot);
+function whereText(){if(D)return tx('where_demo');if(mode==='db')return tx('where_db');if(mode==='memory')return tx('where_mem');
+  if(standalone)return tx('where_sa')+(storageKept?' '+tx('where_kept'):'');return tx('where_local')}
+function openSettings(){const s=cfg();byId('seStart').value=s.start;byId('seEnd').value=s.end;const sl=byId('seSlot'),opts=[15,20,30,45,60,90,120];if(!opts.includes(s.slot))opts.push(s.slot);sl.innerHTML=opts.sort((a,b)=>a-b).map(m=>`<option value="${m}">${esc(dur(m))}</option>`).join('');sl.value=String(s.slot);
   $$('#seDays input').forEach(i=>i.checked=s.days.includes(+i.value));byId('seWhere').textContent=whereText();fillLast();byId('seDl').hidden=byId('seCsv').hidden=!dl&&!standalone;showErr('seErr','');
   byId('seData').querySelectorAll('button,input,textarea').forEach(x=>x.disabled=!!D);dS.showModal()}
 byId('seForm').addEventListener('submit',e=>{e.preventDefault();const s=byId('seStart').value,en=byId('seEnd').value,sl=+byId('seSlot').value,days=$$('#seDays input:checked').map(i=>+i.value);
-  if(!TIME.test(s)||!TIME.test(en)||mins(en)-mins(s)<sl){showErr('seErr','The day has to end at least one time slot after it starts.');return}
-  st().book={...st().book,start:s,end:en,slot:sl,days};putBook();dS.close();render();toast('Settings saved.')});
+  if(!TIME.test(s)||!TIME.test(en)||mins(en)-mins(s)<sl){showErr('seErr',tx('errDay'));return}
+  st().book={...st().book,start:s,end:en,slot:sl,days};putBook();dS.close();render();toast(tx('settingsSaved'))});
 function backup(){return JSON.stringify({app:'client-book',version:1,exported:new Date().toISOString(),book:R.book,clients:Object.values(R.clients),appts:Object.values(R.appts)},null,1)}
-function csv(){const S2=stats(),rows=[['Number','Name','Phone','Email','Visits','Last visit','Days since last visit','Usually every (days)','Next appointment','Notes']];
+function csv(){const S2=stats(),rows=[tx('csvHead')];
   for(const c of Object.values(R.clients).sort((a,b)=>a.no-b.no)){const x=S2[c.id]||{};rows.push([fid(c.no),c.name,c.phone||'',c.email||'',x.visits||0,x.last||'',x.since??'',x.avg||'',x.next||'',(c.notes||[]).map(n=>n.text).join(' | ')])}
-  return rows.map(r=>r.map(v=>{v=String(v);if(/^[=@]|^[+\-](?!\d)/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
-async function saveFile(name,data){if(!dl){if(!standalone)return false;try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved to your downloads.');return true}catch(e){toast("The download didn't go through. Try Copy backup instead.");return false}}
-  try{await dl.save({filename:name,data});toast('Saved to your downloads.');return true}catch(e){const c=e&&e.code;
-  toast(c==='declined'?'Download cancelled.':c==='host_unavailable'?"This app can't save files. Open the page in a browser to download.":"The download didn't go through. Try Copy backup instead.");return false}}
+  return '\ufeff'+rows.map(r=>r.map(v=>{v=String(v);if(/^[=@]|^[+\-](?!\d)/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+async function saveFile(name,data){if(!dl){if(!standalone)return false;try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(tx('savedDl'));return true}catch(e){toast(tx('dlFail'));return false}}
+  try{await dl.save({filename:name,data});toast(tx('savedDl'));return true}catch(e){const c=e&&e.code;
+  toast(c==='declined'?tx('dlCancel'):c==='host_unavailable'?tx('hostNo'):tx('dlFail'));return false}}
 async function backupNow(){if(!dl&&!standalone){openSettings();return}if(await saveFile(`client-book-backup-${today()}.json`,backup())){markBackup();if(dS.open)fillLast()}}
 function fillLast(){const t=Date.parse((R.book||{}).lastBackup||''),el=byId('seLast');el.hidden=mode==='db'||!!D;
-  el.textContent=t?`Last backup: ${fDate(new Date(t))}${Date.now()-t<DAY?' (today)':` (${Math.floor((Date.now()-t)/DAY)} days ago)`}.`:'No backup made yet.'}
+  el.textContent=t?tx('lastBackup',fDate(new Date(t)),Math.floor((Date.now()-t)/DAY)):tx('noBackupYet')}
 byId('seDl').addEventListener('click',backupNow);
 byId('seCsv').addEventListener('click',()=>saveFile(`client-list-${today()}.csv`,csv()));
-byId('seCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(backup());markBackup();fillLast();toast('Backup copied. Paste it into an email or note to yourself.')}catch(e){toast("Couldn't copy here. Try Download backup.")}});
+byId('seCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(backup());markBackup();fillLast();toast(tx('copied'))}catch(e){toast(tx('copyFail'))}});
 byId('seFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())});
 byId('sePasteGo').addEventListener('click',()=>{const v=byId('sePaste').value;byId('sePaste').value='';restore(v)});
 async function restore(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
-  if(!o||!Array.isArray(o.clients)||!Array.isArray(o.appts)){toast("That doesn't look like a Client book backup.");return}
+  if(!o||!Array.isArray(o.clients)||!Array.isArray(o.appts)){toast(tx('notBackup'));return}
   D=null;dS.close();let nc=0,na=0,top=0;const live=mode==='db';
   for(const c of o.clients){if(!okClient(c))continue;const no=Math.floor(+c.no),id='c'+no;
     const v={id,no,name:String(c.name).slice(0,200),phone:String(c.phone||'').slice(0,80),email:String(c.email||'').slice(0,200),
       notes:Array.isArray(c.notes)?c.notes.filter(n=>n&&typeof n.text==='string').map(n=>({id:String(n.id||rid()),at:String(n.at||new Date().toISOString()),text:n.text})):[],createdAt:String(c.createdAt||'')};
-    R.clients[id]=v;if(live)await persist('c',id,v);nc++;top=Math.max(top,no);if(live&&nc%25===0)toast(`Restoring… ${nc} clients`)}
+    R.clients[id]=v;if(live)await persist('c',id,v);nc++;top=Math.max(top,no);if(live&&nc%25===0)toast(tx('restoringC',nc))}
   for(const a of o.appts){if(!okAppt(a))continue;const id=String(a.id||'a'+rid()),v={id,clientId:a.clientId,date:a.date,start:a.start,mins:+a.mins||cfg().slot,status:STATUS[a.status]?a.status:'booked',note:String(a.note||''),createdAt:String(a.createdAt||''),updatedAt:String(a.updatedAt||'')};
-    R.appts[id]=v;if(live)await persist('a',id,v);na++;if(live&&na%25===0)toast(`Restoring… ${na} appointments`)}
+    R.appts[id]=v;if(live)await persist('a',id,v);na++;if(live&&na%25===0)toast(tx('restoringA',na))}
   const b=o.book||{};R.book={...R.book,...(TIME.test(b.start)&&TIME.test(b.end)?{start:b.start,end:b.end}:{}),...(+b.slot>0?{slot:+b.slot}:{}),...(Array.isArray(b.days)?{days:b.days.map(Number)}:{}),lastNo:Math.max(+R.book.lastNo||0,+b.lastNo||0,top)};
-  if(live)await persist('b',null,R.book);else persist('b',null,R.book);render();toast(`Restored ${nc} clients and ${na} appointments.`)}
+  if(live)await persist('b',null,R.book);else persist('b',null,R.book);render();toast(tx('restored',nc,na))}
 
 /* ---------- toast ---------- */
-function toast(msg,undo){const t=byId('toast');t.innerHTML=`<span></span>${undo?'<button data-act="undo">Undo</button>':''}`;t.firstChild.textContent=msg;undoFn=undo||null;t.hidden=false;clearTimeout(tT);tT=setTimeout(hideToast,undo?8000:3500)}
+function toast(msg,undo){const t=byId('toast');t.innerHTML=`<span></span>${undo?`<button data-act="undo">${esc(tx('undo'))}</button>`:''}`;t.firstChild.textContent=msg;undoFn=undo||null;t.hidden=false;clearTimeout(tT);tT=setTimeout(hideToast,undo?8000:3500)}
 function hideToast(){byId('toast').hidden=true;undoFn=null}
 
 /* ---------- example book ---------- */
 function makeDemo(){let s=20261201;const r=()=>(s=s*16807%2147483647)/2147483647,pick=a=>a[Math.floor(r()*a.length)];
-  const names=['Maria Papadopoulou','Eleni Georgiou','Nikos Dimitriou','Sofia Konstantinou','Anna Lambrou','Giorgos Petrou','Katerina Vlachou','Dimitra Nikolaidou','Yannis Alexiou'];
-  const cn=['Prefers morning appointments.','Came on a friend’s recommendation.','Likes a reminder message the day before.','Pays by card.','Usually a few minutes late, leave a little slack.','Wants to hear about any earlier openings.','Comes back about every three weeks.','Sensitive to strong scents.'];
-  const vn=['Went well. Booked the next one before leaving.','Moved here from earlier in the week.','Asked about evening times.','Follow up in about a month.','Brought a friend who may book too.'];
+  const gr=lang==='el',latin=['maria','eleni','nikos','sofia','anna','giorgos','katerina','dimitra','yannis'];
+  const names=gr?['Μαρία Παπαδοπούλου','Ελένη Γεωργίου','Νίκος Δημητρίου','Σοφία Κωνσταντίνου','Άννα Λάμπρου','Γιώργος Πέτρου','Κατερίνα Βλάχου','Δήμητρα Νικολαΐδου','Γιάννης Αλεξίου']:['Maria Papadopoulou','Eleni Georgiou','Nikos Dimitriou','Sofia Konstantinou','Anna Lambrou','Giorgos Petrou','Katerina Vlachou','Dimitra Nikolaidou','Yannis Alexiou'];
+  const cn=gr?['Προτιμά πρωινά ραντεβού.','Ήρθε με σύσταση φίλης.','Θέλει υπενθύμιση με μήνυμα την προηγούμενη μέρα.','Πληρώνει με κάρτα.','Συνήθως αργεί λίγα λεπτά, αφήστε λίγο περιθώριο.','Θέλει να μαθαίνει αν ελευθερωθεί νωρίτερη ώρα.','Έρχεται περίπου κάθε τρεις εβδομάδες.','Ευαίσθητη σε έντονες μυρωδιές.']:['Prefers morning appointments.','Came on a friend’s recommendation.','Likes a reminder message the day before.','Pays by card.','Usually a few minutes late, leave a little slack.','Wants to hear about any earlier openings.','Comes back about every three weeks.','Sensitive to strong scents.'];
+  const vn=gr?['Πήγε καλά. Έκλεισε το επόμενο πριν φύγει.','Μεταφέρθηκε από νωρίτερα μέσα στην εβδομάδα.','Ρώτησε για απογευματινές ώρες.','Επανέλεγχος σε περίπου έναν μήνα.','Έφερε μια φίλη που ίσως κλείσει κι αυτή.']:['Went well. Booked the next one before leaving.','Moved here from earlier in the week.','Asked about evening times.','Follow up in about a month.','Brought a friend who may book too.'];
   const t=today(),clients={},appts={};
   names.forEach((n,i)=>{const no=i+1,k=1+Math.floor(r()*2),b=Math.floor(r()*cn.length),notes=[];
     for(let j=0;j<k;j++)notes.push({id:`n${no}${j}`,at:new Date(Date.now()-864e5*(8+j*30+Math.floor(r()*20))).toISOString(),text:cn[(b+j*3)%cn.length]});
-    clients['c'+no]={id:'c'+no,no,name:n,phone:`555-01${p2(10+i*9)}`,email:norm(n.split(' ')[0])+'@example.com',notes,createdAt:''}});
+    clients['c'+no]={id:'c'+no,no,name:n,phone:`555-01${p2(10+i*9)}`,email:latin[i]+'@example.com',notes,createdAt:''}});
   for(let d=-42;d<=24;d++){const day=addDays(t,d);if(!DEF.days.includes(pd(day).getDay()))continue;const p=d===0?.6:d<0?.45:.32,seen=new Set();
     for(let m=540;m+60<=1140;m+=60){if(r()>p||seen.size>=names.length-1)continue;let ci=1+Math.floor(r()*(names.length-1));while(seen.has(ci))ci=ci%(names.length-1)+1;seen.add(ci);
       const long=r()<.2&&m+120<=1140,a={id:`a${day}-${m}`,clientId:'c'+ci,date:day,start:hm(m),mins:long?120:60,status:'booked',note:'',createdAt:''};
       if(started(a)){a.status=r()<.07?'noshow':'done';if(r()<.4)a.note=pick(vn)}else if(r()<.05)a.status='cancelled';
       appts[a.id]=a;if(long)m+=60}}
   [70,49,28].forEach((back,i)=>{let day=addDays(t,-back);while(!DEF.days.includes(pd(day).getDay()))day=addDays(day,-1);
-    appts['ay'+i]={id:'ay'+i,clientId:'c'+names.length,date:day,start:'08:00',mins:60,status:'done',note:i===2?'Said he would book again next month.':'',createdAt:''}});
+    appts['ay'+i]={id:'ay'+i,clientId:'c'+names.length,date:day,start:'08:00',mins:60,status:'done',note:i===2?(gr?'Είπε ότι θα κλείσει ξανά τον επόμενο μήνα.':'Said he would book again next month.'):'',createdAt:''}});
   return{clients,appts,book:{...DEF,lastNo:names.length}}}
 
 /* ---------- clicks ---------- */
@@ -697,7 +793,8 @@ const acts={tabCal(){view='cal';render()},tabCli(){view='cli';render()},newAppt(
   snooze(){R.book={...R.book,snooze:new Date(Date.now()+DAY).toISOString()};putBook();render()},tipOff(){R.book={...R.book,tipOff:true};putBook();render()}};
 function shiftMonth(n){const[y,m]=vm.split('-').map(Number);vm=ymd(new Date(y,m-1+n,1)).slice(0,7);render()}
 function pickDay(k){sel=k;vm=k.slice(0,7);render()}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-day],[data-slot],[data-appt],[data-client],[data-goto],[data-note],[data-pick],[data-newname],[data-close],[data-open]');if(!t)return;const ds=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-day],[data-slot],[data-appt],[data-client],[data-goto],[data-note],[data-pick],[data-newname],[data-close],[data-open],[data-lang]');if(!t)return;const ds=t.dataset;
+  if(ds.lang){setLang(ds.lang);return}
   if('close' in ds){t.closest('dialog').close();return}
   if(ds.day){pickDay(ds.day);if(narrow())byId('dayPage').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});return}
   if(ds.slot){openAppt({date:sel,start:hm(+ds.slot)});return}
@@ -712,7 +809,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data
 matchMedia('(max-width:899px)').addEventListener('change',()=>render());
 
 /* ---------- start ---------- */
-render();
+applyLang();render();
 try{navigator.storage.persisted().then(p=>{storageKept=!!p}).catch(()=>{})}catch(e){}
 (async()=>{const C=window.claude;if(!C||typeof C.use!=='function'){goLocal('');return}
   let user=null,uid=null,canW=null;
