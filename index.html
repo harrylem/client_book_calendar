@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Book</title>
+<meta name="theme-color" content="#2a43c4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Client book">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for one person working from home: calm, tidy, quick to read
+   IDEA a bound appointment diary: cobalt cover band, white ruled pages, highlighter on today and client numbers
+   PICTURE the diary spread itself: month page beside the day page with large hanging times
+   COLOUR white paper, ink #17192b, cobalt cover #2a43c4, highlighter #ffe14f, brick red for no-shows
+   TYPE Fraunces 600 for titles and dates, Figtree for text, Barlow Condensed for times and client numbers
+   LAYOUT laptop: month page 360px left with "coming up" under it, day page right; phone: cover, month, day list, coming up */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11131b);--ink:light-dark(#17192b,#eceef8);--mut:light-dark(#585c73,#a6abc6);
+--line:light-dark(#e3e5ee,#272b3b);--edge:light-dark(#b6bacd,#454b64);--panel:light-dark(#f5f6fb,#181b27);
+--cover:light-dark(#2a43c4,#1c2d8f);--blue:light-dark(#2a43c4,#a3b2ff);--onblue:light-dark(#ffffff,#11131b);
+--soft:light-dark(#e9ecff,#1f2747);--soft2:light-dark(#f3f5ff,#181e36);--done:light-dark(#f0f1f5,#1c1f2b);
+--hi:#ffe14f;--hiink:#17192b;--red:light-dark(#b3302a,#ff9289);--redsoft:light-dark(#fcebea,#3a1d1f);
+--warn:light-dark(#fff5cf,#3a3215);--tbtn:light-dark(#ffe14f,#2a43c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+h3{font-size:18px;font-weight:700;margin:0 0 10px}
+h4{font-size:14px;font-weight:600;color:var(--mut);margin:18px 0 6px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.muted{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.cover{background:var(--cover);color:#fff;padding-block:20px 18px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.brand{margin-right:auto}
+.brand h1{font-size:34px}
+.brand p{color:#d7ddff;font-size:15px;margin-top:4px}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.13);padding:4px;border-radius:12px}
+.tab{min-height:40px;padding:0 18px;border:0;border-radius:9px;background:none;color:#fff;font-weight:600}
+.tab[aria-selected=true]{background:#fff;color:#1c2d8f}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);font-weight:600;font-size:15px;white-space:nowrap}
+.btn:hover{border-color:var(--blue)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.btn.red{color:var(--red);border-color:currentColor;background:none}
+.btn.redfill{background:var(--red);border-color:var(--red);color:var(--onblue)}
+.cover .btn{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
+.cover .btn.hi{background:var(--hi);border-color:var(--hi);color:var(--hiink)}
+.notice{background:var(--soft2);border-bottom:1px solid var(--line)}
+.notice .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding-block:12px}
+.notice p{margin-right:auto;font-size:15px;max-width:70ch}
+main{padding-block:24px 72px}
+.cal{display:grid;gap:24px 32px;grid-template-areas:"m" "d" "u"}
+@media(min-width:900px){.cal{grid-template-columns:minmax(0,360px) minmax(0,1fr);grid-template-areas:"m d" "u d";grid-template-rows:auto 1fr;align-items:start}}
+.month{grid-area:m;border:1px solid var(--line);border-radius:16px;padding:14px}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mh h2{font-size:24px;margin-right:auto}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--bg);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.ib:hover{border-color:var(--blue);color:var(--blue)}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.dow span{text-align:center;font-size:13px;font-weight:600;color:var(--mut);padding-bottom:4px}
+.d{aspect-ratio:1/.9;border:0;border-radius:10px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px;font-variant-numeric:tabular-nums}
+.d>span:first-child{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-weight:600;font-size:15px}
+.d:hover{background:var(--panel)}
+.d.off{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--panel) 6px 9px)}
+.d.off>span:first-child{color:var(--mut)}
+.d.out{opacity:.45}
+.d.today>span:first-child{background:var(--hi);color:var(--hiink)}
+.d.sel{background:var(--soft);box-shadow:inset 0 0 0 2px var(--blue)}
+.dots{display:flex;gap:3px;height:6px;align-items:center}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.dots i.p{background:var(--mut);opacity:.65}
+.dots i.more{background:none;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.mf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mut)}
+.key{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.key i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.key i.p{background:var(--mut);opacity:.65;margin-left:8px}
+.up{grid-area:u}
+.up ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.up li{border-bottom:1px solid var(--line)}
+.up button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;text-align:left;border:0;background:none;padding:10px 4px;min-height:48px}
+.up button:hover{background:var(--panel)}
+.up .when{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:18px;white-space:nowrap}
+.up .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up .muted{padding:12px 4px}
+.dayp{grid-area:d}
+.dayh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.dayh .t{margin-right:auto}
+.dayh h2{font-size:clamp(30px,4vw,44px)}
+.dayh p{color:var(--mut);margin-top:6px}
+.dn{display:flex;gap:8px}
+.slots{list-style:none;margin:0;padding:0}
+.slots>li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;border-bottom:1px solid var(--line);padding:8px 0;min-height:64px}
+.slots time{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:28px;line-height:1;padding-top:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slots li.now time span{background:var(--hi);color:var(--hiink);border-radius:4px;padding:0 4px;margin-left:-4px}
+.slots .empty{display:block;color:var(--mut);padding:20px 0}
+.cell{display:grid;gap:6px;align-content:start}
+.card{display:grid;gap:2px;text-align:left;border:0;border-radius:12px;background:var(--soft);padding:10px 14px;min-height:48px}
+.card:hover,.cont:hover,.arow:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+.card .nm{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.card .mt{font-size:14px;color:var(--mut)}
+.card .nt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card em,.arow em{font-style:normal;font-weight:700}
+.card.done,.arow.done{background:var(--done)}
+.card.noshow,.arow.noshow{background:var(--redsoft)}
+.card.noshow em,.arow.noshow em{color:var(--red)}
+.card.cancelled,.arow.cancelled{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.card.cancelled .nm{text-decoration:line-through;color:var(--mut)}
+.cont{border:0;text-align:left;border-radius:12px;background:var(--soft2);color:var(--mut);padding:10px 14px;font-size:14px;min-height:44px}
+.free{display:flex;justify-content:space-between;align-items:center;border:1px dashed transparent;border-radius:12px;background:none;padding:0 14px;min-height:48px;color:var(--mut);text-align:left}
+.free b{font-weight:600}
+.free:hover,.free:focus-visible{border-color:var(--blue);color:var(--blue);background:var(--soft2)}
+.dayp.in .slots{animation:rise .28s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dayp.in .slots{animation:none}}
+.cli{display:grid;gap:24px 32px}
+@media(min-width:900px){.cli{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}.back{display:none!important}}
+@media(max-width:899px){.cli.detailOpen .list{display:none}.cli:not(.detailOpen) .detail{display:none}}
+.list{border:1px solid var(--line);border-radius:16px;padding:14px}
+.lt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 6px;font-size:14px;color:var(--mut)}
+.lt label{display:flex;align-items:center;gap:6px}
+.lt select{width:auto;min-height:40px}
+.cl{list-style:none;margin:0;padding:0}
+.cl .muted{padding:12px 6px}
+.ci{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:0;background:none;border-radius:10px;padding:8px;min-height:56px}
+.ci:hover{background:var(--panel)}
+.ci.on{background:var(--soft)}
+.ci b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci small{display:block;color:var(--mut);font-size:14px}
+.badge{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:17px;line-height:1.35;background:var(--hi);color:var(--hiink);border-radius:6px;padding:0 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.back{margin-bottom:14px}
+.dh{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:20px}
+.bigid{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:40px;line-height:1;background:var(--hi);color:var(--hiink);padding:6px 12px;border-radius:8px;white-space:nowrap}
+.dh h2{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}
+.dh p{color:var(--mut);margin-top:6px}
+.dgrid{display:grid;gap:28px}
+@media(min-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.h3row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.h3row h3{margin:0}
+.f{display:grid;gap:4px;margin:0 0 12px}
+.f label,.lab{font-size:14px;font-weight:600}
+input:not([type=radio]):not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:44px;border:1px solid var(--edge);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--bg)}
+input[type=file]{font-size:15px;max-width:100%}
+textarea{resize:vertical;line-height:1.45}
+.two,.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0 12px}
+.notes{list-style:none;margin:14px 0 0;padding:0}
+.notes li{border-top:1px solid var(--line);padding:8px 0}
+.nd{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut)}
+.notes p{white-space:pre-wrap;overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--mut);font-size:14px;min-height:36px;padding:0 4px;text-decoration:underline}
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.alist .muted{font-size:15px}
+.arow{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:left;border:0;border-radius:10px;background:var(--soft);padding:9px 14px}
+.arow .ad{font-weight:600}
+.arow .at{font-size:14px;color:var(--mut)}
+.arow .as{font-size:14px;justify-self:end;white-space:nowrap}
+.arow .an{grid-column:1/-1;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.danger{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.danger p{flex-basis:100%}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(10,12,40,.35)}
+dialog::backdrop{background:rgba(12,14,36,.5)}
+dialog form{padding:20px;display:grid;gap:4px}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.dt h2{font-size:28px}
+fieldset{border:0;margin:0 0 12px;padding:0;min-width:0}
+legend{padding:0;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--edge);border-radius:999px;font-weight:600;font-size:15px;cursor:pointer}
+.seg input:checked+label{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.seg input:focus-visible+label{outline:3px solid var(--hi);outline-offset:2px}
+.chip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--edge);border-radius:12px;padding:6px 6px 6px 12px}
+.chip b{margin-right:auto;overflow-wrap:anywhere}
+.chip small{color:var(--mut);font-size:14px}
+.sug{list-style:none;margin:6px 0 0;padding:4px;display:grid;gap:2px;border:1px solid var(--line);border-radius:12px}
+.sug button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;border-radius:8px;min-height:44px;padding:0 10px}
+.sug button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug button:hover,.sug button:focus-visible{background:var(--soft)}
+.sug .new{color:var(--blue);font-weight:600}
+.sug .muted{padding:8px 10px;font-size:15px}
+.warn{background:var(--warn);border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.warn .btn{margin-top:8px}
+.err{color:var(--red);font-weight:600;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin-top:6px}
+.foot .l{margin-right:auto}
+.sect{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.sect p{font-size:15px;margin-bottom:12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+details textarea{margin:6px 0 8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:15px}
+.toast span{padding-block:6px}
+.toast button{border:0;background:none;color:var(--tbtn);font-weight:700;min-height:40px;padding:0 10px}
+@media(max-width:600px){.brand h1{font-size:30px}.tabs{order:3;flex:1 1 100%}.tab{flex:1}.acts{order:4;flex:1 1 100%}.acts .btn{flex:1 1 auto;padding:0 12px}
+dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:92dvh}
+.slots>li{grid-template-columns:60px minmax(0,1fr);gap:10px}.slots time{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="wrap top">
+    <div class="brand"><h1>Client book</h1><p id="todayLine"></p></div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tabCal" data-act="tabCal" aria-selected="true" aria-controls="viewCal">Calendar</button>
+      <button class="tab" role="tab" id="tabCli" data-act="tabCli" aria-selected="false" aria-controls="viewCli">Clients</button>
+    </div>
+    <div class="acts">
+      <button class="btn hi" id="bNewAppt" data-act="newAppt">New appointment</button>
+      <button class="btn" id="bNewCli" data-act="newClient">New client</button>
+      <button class="btn" id="bSet" data-act="settings">Settings</button>
+    </div>
+  </div>
+</header>
+<div class="notice" id="notice" hidden><div class="wrap" id="noticeIn"></div></div>
+
+<main class="wrap">
+  <section id="viewCal" class="cal" aria-label="Calendar">
+    <div class="month">
+      <div class="mh"><h2 id="monthTitle">This month</h2><button class="ib" id="mPrev" data-act="mPrev" aria-label="Previous month">‹</button><button class="ib" id="mNext" data-act="mNext" aria-label="Next month">›</button></div>
+      <div class="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="grid" id="grid"></div>
+      <div class="mf"><span class="key"><i></i>coming up <i class="p"></i>past</span><button class="btn sm" id="bToday" data-act="today">Today</button></div>
+    </div>
+    <div class="up"><h3>Coming up</h3><ol id="upcoming"></ol></div>
+    <div class="dayp" id="dayPage">
+      <div class="dayh">
+        <div class="t"><h2 id="dayTitle">Today</h2><p id="daySub"></p></div>
+        <div class="dn"><button class="ib" id="dPrev" data-act="dPrev" aria-label="Previous day">‹</button><button class="ib" id="dNext" data-act="dNext" aria-label="Next day">›</button></div>
+      </div>
+      <ol class="slots" id="slots"></ol>
+    </div>
+  </section>
+
+  <section id="viewCli" class="cli" aria-label="Clients" hidden>
+    <div class="list">
+      <label for="q" class="sr">Search clients</label>
+      <input id="q" type="search" placeholder="Search name, number, phone or notes" autocomplete="off">
+      <div class="lt"><span id="cliCount"></span><label for="sort">Sort <select id="sort"><option value="name">Name</option><option value="id">Number</option><option value="recent">Latest visit</option></select></label></div>
+      <ul class="cl" id="clientList"></ul>
+    </div>
+    <div class="detail" id="detail"></div>
+  </section>
+</main>
+
+<dialog id="dlgAppt" aria-labelledby="apTitle">
+  <form id="apForm" novalidate>
+    <div class="dt"><h2 id="apTitle">New appointment</h2><button type="button" class="ib" data-close aria-label="Close">×</button></div>
+    <div class="f">
+      <span class="lab" id="apWhoL">Client</span>
+      <div class="chip" id="apChip" hidden><span class="badge" id="apChipId"></span><b id="apChipName"></b><small id="apChipNote"></small><button type="button" class="btn sm" id="apChange">Change</button></div>
+      <div id="apQwrap"><input id="apQ" type="text" placeholder="Type a name or a number" autocomplete="off" aria-labelledby="apWhoL"><ul class="sug" id="apSug"></ul></div>
+    </div>
+    <div class="row3">
+      <div class="f"><label for="apDate">Date</label><input id="apDate" type="date"></div>
+      <div class="f"><label for="apTime">Time slot</label><select id="apTime"></select><input id="apTimeOther" type="time" step="300" aria-label="Exact start time" hidden></div>
+      <div class="f"><label for="apLen">Length</label><select id="apLen"></select></div>
+    </div>
+    <p class="warn" id="apWarn" hidden></p>
+    <fieldset><legend class="lab">Status</legend><div class="seg" id="apStatus">
+      <input type="radio" name="st" id="st-booked" value="booked"><label for="st-booked">Booked</label>
+      <input type="radio" name="st" id="st-done" value="done"><label for="st-done">Done</label>
+      <input type="radio" name="st" id="st-noshow" value="noshow"><label for="st-noshow">No-show</label>
+      <input type="radio" name="st" id="st-cancelled" value="cancelled"><label for="st-cancelled">Cancelled</label>
+    </div></fieldset>
+    <div class="f"><label for="apNote">Notes for this visit</label><textarea id="apNote" rows="3" placeholder="What was done, what to remember next time"></textarea></div>
+    <p class="err" id="apErr" hidden></p>
+    <div class="foot"><button type="button" class="btn red l" id="apDel">Delete</button><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri" id="apSave">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgClient" aria-labelledby="ncTitle">
+  <form id="ncForm" novalidate>
+    <div class="dt"><h2 id="ncTitle">New client</h2><button type="button" class="ib" data-close aria-label="Close">×</button></div>
+    <p class="muted" style="margin-bottom:14px">This client will be <span class="badge" id="ncNext">#0001</span>. Numbers are given out automatically and never reused.</p>
+    <div class="f"><label for="ncName">Full name</label><input id="ncName" type="text" autocomplete="off"></div>
+    <div class="two">
+      <div class="f"><label for="ncPhone">Phone</label><input id="ncPhone" type="tel" autocomplete="off"></div>
+      <div class="f"><label for="ncEmail">Email</label><input id="ncEmail" type="email" autocomplete="off"></div>
+    </div>
+    <div class="warn" id="ncDup" hidden></div>
+    <div class="f"><label for="ncNote">First note (optional)</label><textarea id="ncNote" rows="3" placeholder="Anything worth remembering about them"></textarea></div>
+    <p class="err" id="ncErr" hidden></p>
+    <div class="foot"><button type="button" class="btn l" data-close>Cancel</button><button type="submit" class="btn pri" value="save" id="ncSave">Save client</button><button type="submit" class="btn" value="book" id="ncBook">Save and book</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgSet" aria-labelledby="seTitle">
+  <form id="seForm" novalidate>
+    <div class="dt"><h2 id="seTitle">Settings</h2><button type="button" class="ib" data-close aria-label="Close">×</button></div>
+    <h3>Working hours</h3>
+    <div class="row3">
+      <div class="f"><label for="seStart">Day starts</label><input id="seStart" type="time" step="900"></div>
+      <div class="f"><label for="seEnd">Day ends</label><input id="seEnd" type="time" step="900"></div>
+      <div class="f"><label for="seSlot">Each time slot</label><select id="seSlot"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 h</option><option value="90">1 h 30 min</option><option value="120">2 h</option></select></div>
+    </div>
+    <fieldset><legend class="lab">Working days</legend><div class="seg" id="seDays">
+      <input type="checkbox" id="wd1" value="1"><label for="wd1">Mon</label><input type="checkbox" id="wd2" value="2"><label for="wd2">Tue</label><input type="checkbox" id="wd3" value="3"><label for="wd3">Wed</label><input type="checkbox" id="wd4" value="4"><label for="wd4">Thu</label><input type="checkbox" id="wd5" value="5"><label for="wd5">Fri</label><input type="checkbox" id="wd6" value="6"><label for="wd6">Sat</label><input type="checkbox" id="wd0" value="0"><label for="wd0">Sun</label>
+    </div></fieldset>
+    <p class="err" id="seErr" hidden></p>
+    <div class="foot"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Save settings</button></div>
+    <div class="sect" id="seData">
+      <h3>Your data</h3>
+      <p id="seWhere"></p>
+      <p id="seLast" style="font-weight:600"></p>
+      <div class="btnrow"><button type="button" class="btn" id="seDl">Download backup</button><button type="button" class="btn" id="seCsv">Client list (.csv)</button><button type="button" class="btn" id="seCopy">Copy backup</button></div>
+      <div class="f"><label for="seFile">Restore from a backup file</label><input id="seFile" type="file" accept=".json,application/json"></div>
+      <details><summary>Restore from pasted text</summary><textarea id="sePaste" rows="4" aria-label="Backup text"></textarea><button type="button" class="btn" id="sePasteGo">Restore</button></details>
+      <p class="muted" style="margin-top:10px">Restoring brings back the backup's clients and appointments. A client with the same number is replaced by the backup's version.</p>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],byId=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const mins=t=>{const[h,m]=String(t).split(':').map(Number);return(h||0)*60+(m||0)};
+const hm=m=>`${p2(Math.floor(m/60))}:${p2(m%60)}`;
+const fid=n=>'#'+String(Math.max(0,parseInt(n,10)||0)).padStart(4,'0');
+const dur=m=>m<60?`${m} min`:m%60?`${Math.floor(m/60)} h ${m%60} min`:`${m/60} h`;
+const fmt=o=>{const f=new Intl.DateTimeFormat('en-GB',o);return d=>{try{return f.format(typeof d==='string'?pd(d.slice(0,10)):d)}catch(e){return''}}};
+const fLong=fmt({weekday:'long',day:'numeric',month:'long'}),fShort=fmt({weekday:'short',day:'numeric',month:'short'}),fFull=fmt({weekday:'short',day:'numeric',month:'short',year:'numeric'}),fDate=fmt({day:'numeric',month:'short',year:'numeric'}),fDM=fmt({day:'numeric',month:'short'}),fMonth=fmt({month:'long',year:'numeric'}),fMY=fmt({month:'short',year:'numeric'}),fWd=fmt({weekday:'long'});
+const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
+const digits=s=>String(s||'').replace(/\D/g,'');
+const rid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DATE=/^\d{4}-\d\d-\d\d$/,TIME=/^\d\d:\d\d$/;
+const DEF={start:'09:00',end:'19:00',slot:60,days:[1,2,3,4,5]};
+const LS='clientbook.v1',TAB=rid();
+const STATUS={booked:'Booked',done:'Done',noshow:'No-show',cancelled:'Cancelled'};
+const today=()=>ymd(new Date()),nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const narrow=()=>matchMedia('(max-width:899px)').matches;
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const okClient=v=>!!(v&&typeof v.name==='string'&&v.name.trim()&&Number.isFinite(+v.no));
+const okAppt=v=>!!(v&&DATE.test(v.date)&&TIME.test(v.start)&&typeof v.clientId==='string');
+
+let R={clients:{},appts:{},book:{...DEF,lastNo:0}},D=null;
+const st=()=>D||R;
+let mode='loading',whyLocal='',loaded=false,slow=false,leftover=null,pending=[];
+let db=null,dl=null,bookRef=null,cliCol=null,apCol=null,subs=[];
+let view='cal',sel=today(),vm=sel.slice(0,7),cid=null,q='',sortBy='name',showDetail=false,confirmDel=null,noteDraft='',lastDay='';
+const standalone=!(window.claude&&typeof window.claude.use==='function'),DAY=864e5;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isHome=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let persistAsked=false,storageKept=false;
+let ed=null,stTouched=false,delArm=false,busy=false,undoFn=null,tT=null;
+const dA=byId('dlgAppt'),dC=byId('dlgClient'),dS=byId('dlgSet');
+
+const cfg=()=>{const b=st().book||{};return{start:TIME.test(b.start)?b.start:DEF.start,end:TIME.test(b.end)?b.end:DEF.end,slot:Math.max(5,Math.min(240,+b.slot||60)),days:Array.isArray(b.days)?b.days.map(Number):DEF.days}};
+const slotsFor=()=>{const s=cfg(),a=mins(s.start),b=mins(s.end),out=[];for(let m=a;m+s.slot<=b;m+=s.slot)out.push(m);return out};
+const len=a=>+a.mins>0?+a.mins:cfg().slot;
+const apptsOn=d=>Object.values(st().appts).filter(a=>a.date===d).sort((x,y)=>mins(x.start)-mins(y.start));
+const cname=id=>{const c=st().clients[id];return c?c.name:'Unknown client'};
+const started=a=>{const t=today();return a.date<t||(a.date===t&&mins(a.start)<=nowMin())};
+
+function stats(){const o={};for(const a of Object.values(st().appts)){if(a.status==='cancelled')continue;const s=o[a.clientId]||(o[a.clientId]={visits:0,first:'',last:'',next:''});
+  if(started(a)){if(a.status!=='noshow'){s.visits++;if(!s.last||a.date>s.last)s.last=a.date;if(!s.first||a.date<s.first)s.first=a.date}}
+  else if(a.status==='booked'){const k=a.date+' '+a.start;if(!s.next||k<s.next)s.next=k}}return o}
+function matches(c,qq){if(!qq)return true;const n=qq.replace(/^#/,'');if(/^\d+$/.test(n)&&+n===+c.no)return true;
+  if(norm([c.name,fid(c.no),c.phone,c.email,...(c.notes||[]).map(x=>x.text)].join(' ')).includes(qq))return true;
+  const dq=digits(qq);return dq.length>=3&&digits(c.phone).includes(dq)}
+
+/* ---------- saving ---------- */
+function lsLoad(){try{const r=localStorage.getItem(LS);return r?JSON.parse(r):null}catch(e){return null}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(R));return true}catch(e){if(mode==='local'){mode='memory';render()}return false}}
+const chains={};
+function write(ref,body){const go=()=>body?ref.set(body):ref.delete();
+  const p=(chains[ref.path]||Promise.resolve()).then(async()=>{try{await go()}catch(e){
+    if(e&&e.code==='unavailable'){await sleep(500+Math.random()*700);try{await go();return}catch(e2){e=e2}}writeFailed(e)}});
+  chains[ref.path]=p;return p}
+function writeFailed(e){const c=e&&e.code;
+  if(c==='quota_exceeded'){toast('Your book is full. Delete some old appointments, then try again.');return}
+  if(c==='resource_exhausted'){toast('That was a lot at once. Give it a moment and try again.');return}
+  if(mode==='db')goLocal("This page can't save to your account, so your changes are kept in this browser.")}
+function persist(kind,id,body){if(D)return;
+  if(mode==='loading'){pending.push([kind,id,body]);return}
+  if(mode==='db'){const ref=kind==='b'?bookRef:(kind==='c'?cliCol:apCol).doc(id);return write(ref,body?JSON.parse(JSON.stringify(body)):null)}
+  if(mode==='local'){lsSave();if(kind!=='b')askPersist()}}
+function askPersist(){if(persistAsked)return;persistAsked=true;try{const s=navigator.storage;if(!s||!s.persist)return;s.persisted().then(p=>p||s.persist()).then(ok=>{storageKept=!!ok}).catch(()=>{})}catch(e){}}
+function markBackup(){R.book={...R.book,lastBackup:new Date().toISOString(),snooze:''};putBook();render()}
+function backupDue(){const b=R.book||{};if(D||!loaded||!(mode==='local'||mode==='memory')||!Object.keys(R.clients).length)return null;
+  const last=Date.parse(b.lastBackup||'')||0,days=last?Math.floor((Date.now()-last)/DAY):null;
+  if(last&&days<7)return null;if((Date.parse(b.snooze||'')||0)>Date.now())return null;return{days}}
+const iosTip=()=>standalone&&isIOS&&!isHome&&!D&&loaded&&!(R.book||{}).tipOff;
+function putClient(c){st().clients[c.id]=c;return persist('c',c.id,c)}
+function dropClient(id){delete st().clients[id];return persist('c',id,null)}
+function putAppt(a){st().appts[a.id]=a;return persist('a',a.id,a)}
+function dropAppt(id){delete st().appts[id];return persist('a',id,null)}
+function putBook(){return persist('b',null,st().book)}
+function flush(){const p=pending;pending=[];if(mode==='db')p.forEach(x=>persist(...x));else if(mode==='local')lsSave()}
+
+function goLocal(why){if(mode==='local'||mode==='memory')return;subs.forEach(u=>{try{u()}catch(e){}});subs=[];
+  const p=lsLoad();if(p){for(const k of['clients','appts']){const src=p[k]||{};for(const id in src){if(!R[k][id]&&(k==='clients'?okClient(src[id]):okAppt(src[id])))R[k][id]=src[id]}}
+    R.book={...DEF,...(p.book||{}),...R.book,lastNo:Math.max(+(p.book||{}).lastNo||0,+R.book.lastNo||0)}}
+  mode='local';whyLocal=why||'';loaded=true;pending=[];lsSave();render()}
+
+function startDb(uid){mode='db';bookRef=db.doc(`data/users/${uid}/book`);cliCol=bookRef.collection('clients');apCol=bookRef.collection('appts');
+  const ok={b:false,c:false,a:false};const timer=setTimeout(()=>{if(!loaded){slow=true;render()}},10000);
+  const fin=()=>{if(!loaded&&ok.b&&ok.c&&ok.a){loaded=true;slow=false;clearTimeout(timer);checkLeftover()}render()};
+  const fail=e=>{clearTimeout(timer);if(mode!=='db')return;goLocal(e&&e.code==='revoked'?'Changes are now kept in this browser.':"Your saved book couldn't be opened, so changes are kept in this browser.")};
+  subs.push(bookRef.onSnapshot(s=>{if(s.exists)R.book={...DEF,...s.data()};if(!s.metadata.fromCache)ok.b=true;fin()},fail));
+  subs.push(cliCol.onSnapshot(qs=>{const o={};for(const d of qs.docs){const v=d.data();if(okClient(v))o[d.id]={...v,id:d.id}}R.clients=o;if(!qs.metadata.fromCache)ok.c=true;fin()},fail));
+  subs.push(apCol.onSnapshot(qs=>{const o={};for(const d of qs.docs){const v=d.data();if(okAppt(v))o[d.id]={...v,id:d.id}}R.appts=o;if(!qs.metadata.fromCache)ok.a=true;fin()},fail));
+  flush()}
+function checkLeftover(){const p=lsLoad();if(!p)return;const c=Object.keys(p.clients||{}).filter(k=>!R.clients[k]).length,a=Object.keys(p.appts||{}).filter(k=>!R.appts[k]).length;leftover=c||a?{c,a}:null}
+
+const guessNo=()=>{const s=st();return Math.max(+s.book.lastNo||0,0,...Object.values(s.clients).map(c=>+c.no||0))+1};
+async function newNo(){let n=guessNo();if(D||mode!=='db')return n;
+  for(let i=0;i<20;i++,n++){const ref=cliCol.doc('c'+n);try{const r=await ref.acquire({holder:TAB,ttlMs:5000});if(!r||!r.acquired)continue;
+    const s=await ref.get();const v=s.exists?s.data():null;if(!v||!v.name)return n}catch(e){return n}}return n}
+async function createClient(f){const n=await newNo();const at=new Date().toISOString();
+  const c={id:'c'+n,no:n,name:f.name.trim(),phone:(f.phone||'').trim(),email:(f.email||'').trim(),notes:f.note&&f.note.trim()?[{id:rid(),at,text:f.note.trim()}]:[],createdAt:at};
+  putClient(c);const b=st().book;if(n>(+b.lastNo||0)){st().book={...b,lastNo:n};putBook()}return c}
+
+async function moveLocal(){const p=lsLoad();if(!p)return;const map={};let moved=0;
+  for(const c of Object.values(p.clients||{})){if(!okClient(c))continue;const cur=R.clients[c.id];
+    if(cur&&norm(cur.name)===norm(c.name)){map[c.id]=c.id;continue}
+    let nc={...c};if(cur){const n=await newNo();nc={...c,no:n,id:'c'+n}}
+    map[c.id]=nc.id;putClient(nc);if(nc.no>(+R.book.lastNo||0))R.book={...R.book,lastNo:+nc.no};moved++}
+  let ma=0;for(const a of Object.values(p.appts||{})){if(!okAppt(a)||R.appts[a.id])continue;putAppt({...a,clientId:map[a.clientId]||a.clientId});ma++}
+  putBook();try{localStorage.removeItem(LS)}catch(e){}leftover=null;render();toast(`Moved ${moved} clients and ${ma} appointments into your book.`)}
+
+/* ---------- drawing ---------- */
+function render(){const a=document.activeElement,keep=a&&a.id&&byId('viewCal').parentNode.contains(a)?{id:a.id,v:'value' in a?a.value:null,s:a.selectionStart,e:a.selectionEnd}:null;
+  byId('todayLine').textContent=fLong(new Date());
+  byId('tabCal').setAttribute('aria-selected',view==='cal');byId('tabCli').setAttribute('aria-selected',view==='cli');
+  byId('viewCal').hidden=view!=='cal';byId('viewCli').hidden=view!=='cli';
+  renderNotice();if(view==='cal'){renderMonth();renderDay();renderUpcoming()}else renderClients();
+  if(keep){const el=byId(keep.id);if(el&&el!==document.activeElement){if(keep.v!=null&&el.value!==keep.v&&el.tagName!=='BUTTON')el.value=keep.v;el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}}
+
+function renderNotice(){const s=st(),empty=!Object.keys(s.clients).length&&!Object.keys(s.appts).length,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;let h='',bd=null;
+  if(D)h=`<p>You're looking at example clients. Nothing you do here is saved.</p><button class="btn sm pri" data-act="leaveDemo">Back to my book</button>`;
+  else if(!loaded)h=`<p>${slow?"Can't reach your saved book yet. Still trying…":'Opening your book…'}</p>`;
+  else if(leftover)h=`<p>${pl(leftover.c,'client')} and ${pl(leftover.a,'appointment')} were saved in this browser earlier.</p><button class="btn sm pri" data-act="moveLocal">Move them into my book</button>`;
+  else if(empty)h=`<p>Start by adding the clients who've already visited you. Each one gets its own number automatically.</p><button class="btn sm pri" data-act="newClient">Add a client</button><button class="btn sm" data-act="demo">Try it with example clients</button>`;
+  else if(mode==='memory')h=`<p>This browser isn't keeping your changes. Download a backup before you close the page.</p><button class="btn sm pri" data-act="backupNow">Download backup</button>`;
+  else if(bd=backupDue())h=`<p>${bd.days==null?"You haven't made a backup yet. One click keeps a copy of your book safe in case this browser ever loses it.":`Your last backup was ${bd.days} days ago. Make a fresh one so your latest clients and visits are safe too.`}</p><button class="btn sm pri" data-act="backupNow">Download backup</button><button class="btn sm" data-act="snooze">Remind me tomorrow</button>`;
+  else if(iosTip())h=`<p>Add this page to your Home Screen and always open it from there: tap the Share button, then Add to Home Screen. Safari clears saved data from websites left unopened for a week, but not from Home Screen apps.</p><button class="btn sm" data-act="tipOff">Got it</button>`;
+  else if(mode==='local'&&whyLocal)h=`<p>${esc(whyLocal)}</p><button class="btn sm" data-act="settings">Back up</button>`;
+  byId('notice').hidden=!h;byId('noticeIn').innerHTML=h}
+
+function renderMonth(){const[y,m]=vm.split('-').map(Number),first=new Date(y,m-1,1),off=(first.getDay()+6)%7,dim=new Date(y,m,0).getDate(),rows=Math.ceil((off+dim)/7);
+  byId('monthTitle').textContent=fMonth(first);
+  const by={};for(const a of Object.values(st().appts)){if(a.status==='cancelled')continue;(by[a.date]||(by[a.date]=[])).push(a)}
+  const t=today(),days=cfg().days;let h='';
+  for(let i=0;i<rows*7;i++){const d=new Date(y,m-1,1-off+i),k=ymd(d),list=by[k]||[],n=list.length;
+    const cls=['d',d.getMonth()!==m-1&&'out',!days.includes(d.getDay())&&'off',k===t&&'today',k===sel&&'sel'].filter(Boolean).join(' ');
+    const dots=list.slice(0,4).map(a=>`<i class="${k<t||a.status!=='booked'?'p':''}"></i>`).join('')+(n>4?'<i class="more"></i>':'');
+    h+=`<button id="d-${k}" class="${cls}" data-day="${k}" aria-label="${esc(fLong(d))}${n?`, ${n} appointment${n>1?'s':''}`:''}"${k===sel?' aria-current="date"':''}><span>${d.getDate()}</span><span class="dots">${dots}</span></button>`}
+  byId('grid').innerHTML=h}
+
+function card(a){const c=st().clients[a.clientId],e=mins(a.start)+len(a);
+  return `<button id="ap-${esc(a.id)}" class="card ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="nm">${esc(c?c.name:'Unknown client')}</span><span class="mt">${c?esc(fid(c.no))+' · ':''}${esc(a.start)}–${hm(e)}${a.status!=='booked'&&STATUS[a.status]?` · <em>${STATUS[a.status]}</em>`:''}</span>${a.note?`<span class="nt">${esc(a.note)}</span>`:''}</button>`}
+
+function renderDay(){const d=pd(sel),t=today(),s=cfg(),list=apptsOn(sel),block=list.filter(a=>a.status!=='cancelled');
+  const times=[...new Set([...slotsFor(),...list.map(a=>mins(a.start))])].sort((a,b)=>a-b);
+  const nm=sel===t?nowMin():-1;let nowRow=-1;if(nm>=0&&nm<mins(s.end))for(const m of times)if(m<=nm)nowRow=m;
+  let free=0,h='';
+  for(const m of times){const starting=list.filter(a=>mins(a.start)===m),cover=block.find(a=>mins(a.start)<m&&m<mins(a.start)+len(a));
+    let cell=starting.map(card).join('');
+    if(!starting.some(a=>a.status!=='cancelled')){
+      if(cover)cell+=`<button class="cont" id="co-${m}" data-appt="${esc(cover.id)}">${esc(cname(cover.clientId))} until ${hm(mins(cover.start)+len(cover))}</button>`;
+      else{free++;cell+=`<button id="s-${m}" class="free" data-slot="${m}" aria-label="Book ${hm(m)}"><span>Free</span><b>+ Book</b></button>`}}
+    h+=`<li class="${m===nowRow?'now':''}"><time><span>${hm(m)}</span></time><div class="cell">${cell}</div></li>`}
+  byId('slots').innerHTML=h||'<li class="empty">No time slots on this day. Set your working hours in Settings.</li>';
+  byId('dayTitle').textContent=fLong(d);
+  const n=block.length,off=!s.days.includes(d.getDay());
+  byId('daySub').textContent=[sel===t?'Today':'',off?'Not a working day':'',`${n} appointment${n===1?'':'s'}`,`${free} free slot${free===1?'':'s'}`].filter(Boolean).join(' · ');
+  if(lastDay&&lastDay!==sel&&!calm()){const p=byId('dayPage');p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}lastDay=sel}
+
+function renderUpcoming(){const t=today(),n=nowMin();
+  const up=Object.values(st().appts).filter(a=>a.status==='booked'&&(a.date>t||(a.date===t&&mins(a.start)>=n))).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start)).slice(0,6);
+  byId('upcoming').innerHTML=up.length?up.map(a=>`<li><button id="up-${esc(a.id)}" data-goto="${esc(a.date)}"><span class="when">${esc(a.date===t?'Today':fShort(a.date))} · ${esc(a.start)}</span><span class="who">${esc(cname(a.clientId))}</span></button></li>`).join(''):'<li class="muted">Nothing booked ahead yet.</li>'}
+
+function renderClients(){const s=st(),S2=stats(),qq=norm(q),all=Object.values(s.clients);
+  const sorters={name:(a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}),id:(a,b)=>a.no-b.no,recent:(a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||'')||a.no-b.no};
+  const list=all.filter(c=>matches(c,qq)).sort(sorters[sortBy]||sorters.name);
+  if(cid&&!s.clients[cid]){cid=null;showDetail=false}
+  if(!cid&&list.length&&!narrow())cid=list[0].id;
+  byId('cliCount').textContent=qq?`${list.length} of ${all.length}`:`${all.length} client${all.length===1?'':'s'}`;
+  byId('clientList').innerHTML=list.map(c=>{const x=S2[c.id]||{},sub=[x.last?`Last visit ${fDM(x.last)}`:'No visits yet',x.next?`next ${fDM(x.next)}`:''].filter(Boolean).join(' · ');
+    return `<li><button id="li-${esc(c.id)}" class="ci${c.id===cid?' on':''}" data-client="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span><b>${esc(c.name)}</b><small>${esc(sub)}</small></span></button></li>`}).join('')
+    ||`<li class="muted">${qq?'No client matches that search.':'No clients yet.'}</li>`;
+  byId('viewCli').classList.toggle('detailOpen',!!(cid&&showDetail));renderDetail(S2)}
+
+function arow(a){return `<li><button id="ar-${esc(a.id)}" class="arow ${esc(a.status)}" data-appt="${esc(a.id)}"><span class="ad">${esc(fFull(a.date))}</span><span class="as">${a.status==='booked'?'Booked':`<em>${STATUS[a.status]||''}</em>`}</span><span class="at">${esc(a.start)} · ${esc(dur(len(a)))}</span>${a.note?`<span class="an">${esc(a.note)}</span>`:''}</button></li>`}
+
+function renderDetail(S2){const el=byId('detail'),c=st().clients[cid];
+  if(!c){el.innerHTML=Object.keys(st().clients).length?'<p class="muted">Pick a client to see their details.</p>':`<h2 style="font-size:32px;margin-bottom:10px">Your clients will live here</h2><p style="max-width:52ch;margin-bottom:16px">Add the people who've visited you before. Each one gets a number like #0001, so two people with the same name never get mixed up.</p><button class="btn pri" data-act="newClient">Add a client</button>`;return}
+  const x=S2[c.id]||{visits:0},mine=Object.values(st().appts).filter(a=>a.clientId===c.id).sort((p,r)=>(r.date+r.start).localeCompare(p.date+p.start));
+  const fut=mine.filter(a=>!started(a)).reverse(),past=mine.filter(a=>started(a)),first=c.name.split(' ')[0];
+  const meta=[x.first?`Client since ${fMY(x.first)}`:c.createdAt?`Added ${fDate(new Date(c.createdAt))}`:'',`${x.visits} visit${x.visits===1?'':'s'}`,x.last?`last ${fDM(x.last)}`:'',x.next?`next ${fShort(x.next)} at ${x.next.slice(11)}`:''].filter(Boolean).join(' · ');
+  const notes=(c.notes||[]).map(n=>`<li><div class="nd"><span>${esc(fDate(new Date(n.at)))}</span><button class="x" data-note="${esc(n.id)}">Remove</button></div><p>${esc(n.text)}</p></li>`).join('');
+  el.innerHTML=`<button class="btn sm back" data-act="back">‹ All clients</button>
+  <div class="dh"><span class="bigid">${esc(fid(c.no))}</span><div><h2>${esc(c.name)}</h2><p>${esc(meta)}</p></div></div>
+  <div class="dgrid"><div>
+    <h3>Contact</h3>
+    <div class="f"><label for="cName">Name</label><input id="cName" type="text" data-field="name" value="${esc(c.name)}"></div>
+    <div class="two"><div class="f"><label for="cPhone">Phone</label><input id="cPhone" type="tel" data-field="phone" value="${esc(c.phone||'')}"></div><div class="f"><label for="cEmail">Email</label><input id="cEmail" type="email" data-field="email" value="${esc(c.email||'')}"></div></div>
+    <h3 style="margin-top:12px">Notes</h3>
+    <div class="f"><label for="noteText" class="sr">New note</label><textarea id="noteText" rows="3" placeholder="Write a note about ${esc(first)}">${esc(noteDraft)}</textarea></div>
+    <button class="btn sm pri" id="bAddNote" data-act="addNote">Add note</button>
+    <ul class="notes">${notes||'<li class="muted">No notes yet.</li>'}</ul>
+  </div><div>
+    <div class="h3row"><h3>Appointments</h3><button class="btn sm pri" id="bBookFor" data-act="bookFor">Book appointment</button></div>
+    <h4>Coming up</h4><ul class="alist">${fut.map(arow).join('')||'<li class="muted">Nothing booked.</li>'}</ul>
+    <h4>Past visits</h4><ul class="alist">${past.map(arow).join('')||'<li class="muted">No past visits recorded. Use Book appointment with an earlier date to add one.</li>'}</ul>
+  </div></div>
+  <div class="danger">${confirmDel===c.id?`<p>Delete ${esc(c.name)} and their ${mine.length} appointment${mine.length===1?'':'s'}?</p><button class="btn redfill" id="bDelYes" data-act="delClientYes">Delete</button><button class="btn" data-act="delClientNo">Keep</button>`:`<button class="btn red" id="bDel" data-act="delClient">Delete client</button>`}</div>`}
+
+/* ---------- appointment editor ---------- */
+function firstFree(date){const k=cfg().slot,bl=apptsOn(date).filter(a=>a.status!=='cancelled'),nm=date===today()?nowMin():-1,sl=slotsFor();
+  const f=sl.find(m=>m>=nm&&!bl.some(a=>mins(a.start)<m+k&&m<mins(a.start)+len(a)));return hm(f??sl[0]??540)}
+function openAppt(o){const s=st();
+  if(o.id&&s.appts[o.id])ed={...s.appts[o.id],isNew:false};
+  else{const date=o.date||sel;ed={id:null,isNew:true,clientId:o.clientId||'',newName:'',date,start:o.start||firstFree(date),mins:cfg().slot,status:'booked',note:''};ed.status=started(ed)?'done':'booked'}
+  stTouched=!ed.isNew;delArm=false;busy=false;
+  byId('apTitle').textContent=ed.isNew?'New appointment':'Appointment';byId('apDate').value=ed.date;byId('apNote').value=ed.note||'';byId('apQ').value='';
+  byId('apDel').hidden=ed.isNew;byId('apDel').textContent='Delete';byId('apErr').hidden=true;byId('apTimeOther').hidden=true;
+  fillWho();fillTimes();setStatus(ed.status);warn();dA.showModal();if(!ed.clientId&&!ed.newName)byId('apQ').focus()}
+function fillWho(){const c=st().clients[ed.clientId],has=!!(c||ed.newName);byId('apChip').hidden=!has;byId('apQwrap').hidden=has;
+  if(has){byId('apChipId').textContent=c?fid(c.no):fid(guessNo());byId('apChipName').textContent=c?c.name:ed.newName;byId('apChipNote').textContent=c?'':'new client'}else sug()}
+function sug(){const v=byId('apQ').value,qq=norm(v),S2=stats(),all=Object.values(st().clients);
+  const list=(qq?all.filter(c=>matches(c,qq)):all.sort((a,b)=>((S2[b.id]||{}).last||'').localeCompare((S2[a.id]||{}).last||''))).slice(0,6);
+  let h=list.map(c=>`<li><button type="button" data-pick="${esc(c.id)}"><span class="badge">${esc(fid(c.no))}</span><span>${esc(c.name)}${c.phone?` · ${esc(c.phone)}`:''}</span></button></li>`).join('');
+  if(v.trim()&&!/^#?\d+$/.test(qq)&&!all.some(c=>norm(c.name)===qq))h+=`<li><button type="button" class="new" data-newname="1">+ Add “${esc(v.trim())}” as a new client</button></li>`;
+  byId('apSug').innerHTML=h||'<li class="muted">No clients yet. Type a name to add one.</li>'}
+function fillTimes(){const k=cfg().slot,others=apptsOn(ed.date).filter(a=>a.id!==ed.id&&a.status!=='cancelled');
+  const times=[...new Set([...slotsFor(),mins(ed.start)])].sort((a,b)=>a-b);
+  byId('apTime').innerHTML=times.map(m=>{const t=others.find(a=>mins(a.start)<=m&&m<mins(a.start)+len(a));return `<option value="${hm(m)}"${hm(m)===ed.start?' selected':''}>${hm(m)}${t?` (taken: ${esc(cname(t.clientId))})`:''}</option>`}).join('')+'<option value="other">Other time…</option>';
+  const lens=[];for(let i=1;i<=8&&k*i<=480;i++)lens.push(k*i);if(!lens.includes(+ed.mins))lens.push(+ed.mins);lens.sort((a,b)=>a-b);
+  byId('apLen').innerHTML=lens.map(m=>`<option value="${m}"${m===+ed.mins?' selected':''}>${dur(m)}</option>`).join('')}
+function setStatus(s){const r=byId('st-'+s)||byId('st-booked');r.checked=true}
+function autoStatus(){if(stTouched||!ed.isNew)return;ed.status=started(ed)?'done':'booked';setStatus(ed.status)}
+function warn(){const s=cfg(),a=mins(ed.start),b=a+(+ed.mins||s.slot),msgs=[];
+  const clash=ed.status==='cancelled'?[]:apptsOn(ed.date).filter(x=>x.id!==ed.id&&x.status!=='cancelled'&&mins(x.start)<b&&a<mins(x.start)+len(x));
+  if(clash.length)msgs.push(`Overlaps with ${clash.map(x=>`${cname(x.clientId)} at ${x.start}`).join(' and ')}.`);
+  if(DATE.test(ed.date)){const d=pd(ed.date);if(!s.days.includes(d.getDay()))msgs.push(`${fWd(d)} is not one of your working days.`);else if(a<mins(s.start)||b>mins(s.end))msgs.push(`This runs outside your working hours (${s.start}–${s.end}).`)}
+  byId('apWarn').textContent=msgs.join(' ');byId('apWarn').hidden=!msgs.length}
+function showErr(id,m){const e=byId(id);e.textContent=m;e.hidden=!m}
+
+byId('apQ').addEventListener('input',sug);
+byId('apQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#apSug button');b&&b.click()}});
+byId('apChange').addEventListener('click',()=>{ed.clientId='';ed.newName='';fillWho();byId('apQ').focus()});
+byId('apDate').addEventListener('change',e=>{if(!DATE.test(e.target.value))return;ed.date=e.target.value;autoStatus();fillTimes();warn()});
+byId('apTime').addEventListener('change',e=>{const v=e.target.value,o=byId('apTimeOther');if(v==='other'){o.hidden=false;o.value=ed.start;o.focus();return}o.hidden=true;ed.start=v;autoStatus();warn()});
+byId('apTimeOther').addEventListener('change',e=>{if(TIME.test(e.target.value)){ed.start=e.target.value;autoStatus();warn()}});
+byId('apLen').addEventListener('change',e=>{ed.mins=+e.target.value;warn()});
+byId('apStatus').addEventListener('change',e=>{ed.status=e.target.value;stTouched=true;warn()});
+byId('apDel').addEventListener('click',()=>{if(!delArm){delArm=true;byId('apDel').textContent='Tap again to delete';return}
+  const a=st().appts[ed.id];dA.close();if(!a)return;dropAppt(a.id);render();toast(`Deleted ${cname(a.clientId)}'s appointment.`,()=>{putAppt(a);render()})});
+byId('apForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
+  if(!ed.clientId&&!ed.newName){const v=byId('apQ').value.trim();if(!v){showErr('apErr','Choose a client first.');byId('apQ').focus();return}
+    const ex=Object.values(st().clients).find(c=>norm(c.name)===norm(v));if(ex)ed.clientId=ex.id;else ed.newName=v}
+  if(!DATE.test(ed.date)){showErr('apErr','Pick a date.');return}
+  if(!TIME.test(ed.start)){showErr('apErr','Pick a time.');return}
+  busy=true;let clientId=ed.clientId,made=null;
+  if(!clientId){made=await createClient({name:ed.newName});clientId=made.id}
+  const now=new Date().toISOString(),a={id:ed.id||'a'+rid(),clientId,date:ed.date,start:ed.start,mins:+ed.mins||cfg().slot,status:ed.status,note:byId('apNote').value.trim(),createdAt:ed.createdAt||now,updatedAt:now};
+  putAppt(a);busy=false;dA.close();sel=a.date;vm=a.date.slice(0,7);render();
+  toast(ed.isNew?`${made?`${made.name} added as ${fid(made.no)}. `:''}${a.status==='booked'?'Booked':'Added'} ${cname(clientId)} on ${fShort(a.date)} at ${a.start}.`:'Appointment saved.')});
+
+/* ---------- new client ---------- */
+function openClient(prefill){byId('ncForm').reset();byId('ncName').value=prefill||'';byId('ncNext').textContent=fid(guessNo());showErr('ncErr','');busy=false;dupCheck();dC.showModal();byId('ncName').focus()}
+function dupCheck(){const n=norm(byId('ncName').value),tail=x=>digits(x).slice(-8),p=tail(byId('ncPhone').value);
+  const hits=Object.values(st().clients).filter(c=>(n&&norm(c.name)===n)||(p.length>=6&&tail(c.phone)===p)).slice(0,3);const box=byId('ncDup');box.hidden=!hits.length;
+  byId('ncSave').textContent=hits.length?'Save anyway':'Save client';
+  box.innerHTML=hits.length?`Already in your book: ${hits.map(c=>`<b>${esc(fid(c.no))} ${esc(c.name)}</b>${norm(c.name)===n?'':' (same phone)'}`).join(', ')}.<br>${hits.map(c=>`<button type="button" class="btn sm" data-open="${esc(c.id)}">Open ${esc(fid(c.no))}</button>`).join(' ')}`:''}
+['ncName','ncPhone'].forEach(i=>byId(i).addEventListener('input',dupCheck));
+byId('ncForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const name=byId('ncName').value.trim();
+  if(!name){showErr('ncErr','Add a name first.');byId('ncName').focus();return}
+  busy=true;const c=await createClient({name,phone:byId('ncPhone').value,email:byId('ncEmail').value,note:byId('ncNote').value});busy=false;dC.close();
+  if(e.submitter&&e.submitter.value==='book')openAppt({clientId:c.id,date:sel});else{view='cli';cid=c.id;showDetail=true;noteDraft='';render()}
+  toast(`${c.name} added as ${fid(c.no)}.`)});
+
+/* ---------- client detail actions ---------- */
+function addNote(){const c=st().clients[cid],el=byId('noteText'),txt=(el?el.value:noteDraft).trim();if(!c||!txt)return;
+  putClient({...c,notes:[{id:rid(),at:new Date().toISOString(),text:txt},...(c.notes||[])]});noteDraft='';render();toast('Note added.')}
+function removeNote(nid){const c=st().clients[cid];if(!c)return;const old=c.notes||[];putClient({...c,notes:old.filter(n=>n.id!==nid)});render();
+  toast('Note removed.',()=>{const cur=st().clients[c.id];if(cur){putClient({...cur,notes:old});render()}})}
+function deleteClient(){const c=st().clients[cid];if(!c)return;const aps=Object.values(st().appts).filter(a=>a.clientId===c.id);
+  dropClient(c.id);aps.forEach(a=>dropAppt(a.id));cid=null;showDetail=false;confirmDel=null;render();
+  toast(`Deleted ${c.name}.`,()=>{putClient(c);aps.forEach(putAppt);cid=c.id;render()})}
+byId('detail').addEventListener('change',e=>{const f=e.target.dataset.field,c=st().clients[cid];if(!f||!c)return;const v=e.target.value.trim();
+  if(f==='name'&&!v){e.target.value=c.name;return}if(v===(c[f]||''))return;putClient({...c,[f]:v});render();toast('Saved.')});
+byId('detail').addEventListener('input',e=>{if(e.target.id==='noteText')noteDraft=e.target.value});
+byId('detail').addEventListener('keydown',e=>{if(e.target.id==='noteText'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();addNote()}});
+byId('q').addEventListener('input',e=>{q=e.target.value;renderClients()});
+byId('sort').addEventListener('change',e=>{sortBy=e.target.value;renderClients()});
+
+/* ---------- settings and backup ---------- */
+function whereText(){if(D)return"You're looking at example clients, so nothing is saved.";
+  if(mode==='db')return'Saved in your Claude account, in a private space that other people who can open this page cannot see. Open this page on any device you sign in on and your book is there.';
+  if(mode==='memory')return"This browser isn't keeping anything. Download or copy a backup before you close the page.";
+  if(standalone)return"Saved in this browser on this device only. Another browser or device won't see it, and clearing browsing data erases it, so download a backup now and then. To move to another device, restore that backup there."+(storageKept?" This browser has also agreed not to clear it on its own to free up space.":"");
+  return"Saved in this browser only. Another browser or device won't see it, and clearing browsing data erases it, so keep a backup. To save it in your Claude account instead, the person who shared this page can give you edit access.";}
+function openSettings(){const s=cfg();byId('seStart').value=s.start;byId('seEnd').value=s.end;const sl=byId('seSlot');if(![...sl.options].some(o=>+o.value===s.slot))sl.insertAdjacentHTML('beforeend',`<option value="${s.slot}">${dur(s.slot)}</option>`);sl.value=String(s.slot);
+  $$('#seDays input').forEach(i=>i.checked=s.days.includes(+i.value));byId('seWhere').textContent=whereText();fillLast();byId('seDl').hidden=byId('seCsv').hidden=!dl&&!standalone;showErr('seErr','');
+  byId('seData').querySelectorAll('button,input,textarea').forEach(x=>x.disabled=!!D);dS.showModal()}
+byId('seForm').addEventListener('submit',e=>{e.preventDefault();const s=byId('seStart').value,en=byId('seEnd').value,sl=+byId('seSlot').value,days=$$('#seDays input:checked').map(i=>+i.value);
+  if(!TIME.test(s)||!TIME.test(en)||mins(en)-mins(s)<sl){showErr('seErr','The day has to end at least one time slot after it starts.');return}
+  st().book={...st().book,start:s,end:en,slot:sl,days};putBook();dS.close();render();toast('Settings saved.')});
+function backup(){return JSON.stringify({app:'client-book',version:1,exported:new Date().toISOString(),book:R.book,clients:Object.values(R.clients),appts:Object.values(R.appts)},null,1)}
+function csv(){const S2=stats(),rows=[['Number','Name','Phone','Email','Visits','Last visit','Next appointment','Notes']];
+  for(const c of Object.values(R.clients).sort((a,b)=>a.no-b.no)){const x=S2[c.id]||{};rows.push([fid(c.no),c.name,c.phone||'',c.email||'',x.visits||0,x.last||'',x.next||'',(c.notes||[]).map(n=>n.text).join(' | ')])}
+  return rows.map(r=>r.map(v=>{v=String(v);if(/^[=@]|^[+\-](?!\d)/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+async function saveFile(name,data){if(!dl){if(!standalone)return false;try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved to your downloads.');return true}catch(e){toast("The download didn't go through. Try Copy backup instead.");return false}}
+  try{await dl.save({filename:name,data});toast('Saved to your downloads.');return true}catch(e){const c=e&&e.code;
+  toast(c==='declined'?'Download cancelled.':c==='host_unavailable'?"This app can't save files. Open the page in a browser to download.":"The download didn't go through. Try Copy backup instead.");return false}}
+async function backupNow(){if(!dl&&!standalone){openSettings();return}if(await saveFile(`client-book-backup-${today()}.json`,backup())){markBackup();if(dS.open)fillLast()}}
+function fillLast(){const t=Date.parse((R.book||{}).lastBackup||''),el=byId('seLast');el.hidden=mode==='db'||!!D;
+  el.textContent=t?`Last backup: ${fDate(new Date(t))}${Date.now()-t<DAY?' (today)':` (${Math.floor((Date.now()-t)/DAY)} days ago)`}.`:'No backup made yet.'}
+byId('seDl').addEventListener('click',backupNow);
+byId('seCsv').addEventListener('click',()=>saveFile(`client-list-${today()}.csv`,csv()));
+byId('seCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(backup());markBackup();fillLast();toast('Backup copied. Paste it into an email or note to yourself.')}catch(e){toast("Couldn't copy here. Try Download backup.")}});
+byId('seFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())});
+byId('sePasteGo').addEventListener('click',()=>{const v=byId('sePaste').value;byId('sePaste').value='';restore(v)});
+async function restore(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
+  if(!o||!Array.isArray(o.clients)||!Array.isArray(o.appts)){toast("That doesn't look like a Client book backup.");return}
+  D=null;dS.close();let nc=0,na=0,top=0;const live=mode==='db';
+  for(const c of o.clients){if(!okClient(c))continue;const no=Math.floor(+c.no),id='c'+no;
+    const v={id,no,name:String(c.name).slice(0,200),phone:String(c.phone||'').slice(0,80),email:String(c.email||'').slice(0,200),
+      notes:Array.isArray(c.notes)?c.notes.filter(n=>n&&typeof n.text==='string').map(n=>({id:String(n.id||rid()),at:String(n.at||new Date().toISOString()),text:n.text})):[],createdAt:String(c.createdAt||'')};
+    R.clients[id]=v;if(live)await persist('c',id,v);nc++;top=Math.max(top,no);if(live&&nc%25===0)toast(`Restoring… ${nc} clients`)}
+  for(const a of o.appts){if(!okAppt(a))continue;const id=String(a.id||'a'+rid()),v={id,clientId:a.clientId,date:a.date,start:a.start,mins:+a.mins||cfg().slot,status:STATUS[a.status]?a.status:'booked',note:String(a.note||''),createdAt:String(a.createdAt||''),updatedAt:String(a.updatedAt||'')};
+    R.appts[id]=v;if(live)await persist('a',id,v);na++;if(live&&na%25===0)toast(`Restoring… ${na} appointments`)}
+  const b=o.book||{};R.book={...R.book,...(TIME.test(b.start)&&TIME.test(b.end)?{start:b.start,end:b.end}:{}),...(+b.slot>0?{slot:+b.slot}:{}),...(Array.isArray(b.days)?{days:b.days.map(Number)}:{}),lastNo:Math.max(+R.book.lastNo||0,+b.lastNo||0,top)};
+  if(live)await persist('b',null,R.book);else persist('b',null,R.book);render();toast(`Restored ${nc} clients and ${na} appointments.`)}
+
+/* ---------- toast ---------- */
+function toast(msg,undo){const t=byId('toast');t.innerHTML=`<span></span>${undo?'<button data-act="undo">Undo</button>':''}`;t.firstChild.textContent=msg;undoFn=undo||null;t.hidden=false;clearTimeout(tT);tT=setTimeout(hideToast,undo?8000:3500)}
+function hideToast(){byId('toast').hidden=true;undoFn=null}
+
+/* ---------- example book ---------- */
+function makeDemo(){let s=20261201;const r=()=>(s=s*16807%2147483647)/2147483647,pick=a=>a[Math.floor(r()*a.length)];
+  const names=['Maria Papadopoulou','Eleni Georgiou','Nikos Dimitriou','Sofia Konstantinou','Anna Lambrou','Giorgos Petrou','Katerina Vlachou','Dimitra Nikolaidou','Yannis Alexiou'];
+  const cn=['Prefers morning appointments.','Came on a friend’s recommendation.','Likes a reminder message the day before.','Pays by card.','Usually a few minutes late, leave a little slack.','Wants to hear about any earlier openings.','Comes back about every three weeks.','Sensitive to strong scents.'];
+  const vn=['Went well. Booked the next one before leaving.','Moved here from earlier in the week.','Asked about evening times.','Follow up in about a month.','Brought a friend who may book too.'];
+  const t=today(),clients={},appts={};
+  names.forEach((n,i)=>{const no=i+1,k=1+Math.floor(r()*2),b=Math.floor(r()*cn.length),notes=[];
+    for(let j=0;j<k;j++)notes.push({id:`n${no}${j}`,at:new Date(Date.now()-864e5*(8+j*30+Math.floor(r()*20))).toISOString(),text:cn[(b+j*3)%cn.length]});
+    clients['c'+no]={id:'c'+no,no,name:n,phone:`555-01${p2(10+i*9)}`,email:norm(n.split(' ')[0])+'@example.com',notes,createdAt:''}});
+  for(let d=-42;d<=24;d++){const day=addDays(t,d);if(!DEF.days.includes(pd(day).getDay()))continue;const p=d===0?.6:d<0?.45:.32,seen=new Set();
+    for(let m=540;m+60<=1140;m+=60){if(r()>p)continue;let ci=1+Math.floor(r()*names.length);while(seen.has(ci))ci=ci%names.length+1;seen.add(ci);
+      const long=r()<.2&&m+120<=1140,a={id:`a${day}-${m}`,clientId:'c'+ci,date:day,start:hm(m),mins:long?120:60,status:'booked',note:'',createdAt:''};
+      if(started(a)){a.status=r()<.07?'noshow':'done';if(r()<.4)a.note=pick(vn)}else if(r()<.05)a.status='cancelled';
+      appts[a.id]=a;if(long)m+=60}}
+  return{clients,appts,book:{...DEF,lastNo:names.length}}}
+
+/* ---------- clicks ---------- */
+const acts={tabCal(){view='cal';render()},tabCli(){view='cli';render()},newAppt(){openAppt({date:sel})},newClient(){openClient()},settings(){openSettings()},
+  mPrev(){shiftMonth(-1)},mNext(){shiftMonth(1)},today(){pickDay(today())},dPrev(){pickDay(addDays(sel,-1))},dNext(){pickDay(addDays(sel,1))},
+  demo(){D=makeDemo();cid=null;render()},leaveDemo(){D=null;cid=null;showDetail=false;render()},moveLocal(){moveLocal()},back(){showDetail=false;render()},
+  addNote(){addNote()},bookFor(){openAppt({clientId:cid,date:sel>=today()?sel:today()})},delClient(){confirmDel=cid;render()},delClientNo(){confirmDel=null;render()},
+  delClientYes(){deleteClient()},undo(){const f=undoFn;hideToast();f&&f()},backupNow(){backupNow()},
+  snooze(){R.book={...R.book,snooze:new Date(Date.now()+DAY).toISOString()};putBook();render()},tipOff(){R.book={...R.book,tipOff:true};putBook();render()}};
+function shiftMonth(n){const[y,m]=vm.split('-').map(Number);vm=ymd(new Date(y,m-1+n,1)).slice(0,7);render()}
+function pickDay(k){sel=k;vm=k.slice(0,7);render()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-day],[data-slot],[data-appt],[data-client],[data-goto],[data-note],[data-pick],[data-newname],[data-close],[data-open]');if(!t)return;const ds=t.dataset;
+  if('close' in ds){t.closest('dialog').close();return}
+  if(ds.day){pickDay(ds.day);if(narrow())byId('dayPage').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});return}
+  if(ds.slot){openAppt({date:sel,start:hm(+ds.slot)});return}
+  if(ds.appt){openAppt({id:ds.appt});return}
+  if(ds.goto){view='cal';pickDay(ds.goto);if(narrow())byId('dayPage').scrollIntoView({block:'start'});return}
+  if(ds.client){cid=ds.client;showDetail=true;confirmDel=null;noteDraft='';render();if(narrow())scrollTo(0,0);return}
+  if(ds.note){removeNote(ds.note);return}
+  if(ds.pick){ed.clientId=ds.pick;ed.newName='';showErr('apErr','');fillWho();warn();return}
+  if('newname' in ds){ed.newName=byId('apQ').value.trim();ed.clientId='';showErr('apErr','');fillWho();return}
+  if(ds.open){dC.close();view='cli';cid=ds.open;showDetail=true;render();return}
+  const f=acts[ds.act];f&&f()});
+matchMedia('(max-width:899px)').addEventListener('change',()=>render());
+
+/* ---------- start ---------- */
+render();
+try{navigator.storage.persisted().then(p=>{storageKept=!!p}).catch(()=>{})}catch(e){}
+(async()=>{const C=window.claude;if(!C||typeof C.use!=='function'){goLocal('');return}
+  let user=null,uid=null,canW=null;
+  try{[db,user,dl]=await Promise.all([C.use('db'),C.use('user'),C.use('downloads')])}catch(e){}
+  if(db&&user){try{uid=await user.id()}catch(e){}try{canW=await user.can('data.write')}catch(e){}}
+  if(db&&uid&&canW!==false)startDb(uid);else goLocal('');render()})();
+}
+</script>
+</body>
+</html>
