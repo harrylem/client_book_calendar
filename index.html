@@ -213,6 +213,19 @@ details textarea{margin:6px 0 8px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:15px}
 .toast span{padding-block:6px}
 .toast button{border:0;background:none;color:var(--tbtn);font-weight:700;min-height:40px;padding:0 10px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--blue)}
+.rtimes{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.rtimes li{display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:0 2px 0 14px;border:1px solid var(--edge);border-radius:999px;font-weight:600;font-size:15px}
+.rtimes li.none{border:0;padding:0;color:var(--mut);font-weight:400}
+.rtimes button{border:0;background:none;color:var(--mut);width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1}
+.rtimes button:hover{color:var(--red);background:var(--panel)}
+.radd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.radd input{width:88px!important;flex:none}
+.radd select{width:auto!important;flex:1 1 150px;max-width:240px}
+.hint,.sect .hint{font-size:14px;color:var(--mut);margin:4px 0 0}
+.sect .hint.gap{margin:0 0 12px}
+.remst{font-weight:600}
 @media(max-width:600px){.brand h1{font-size:30px}.tabs{order:3;flex:1 1 100%}.tab{flex:1}.acts{order:4;flex:1 1 100%}.acts .btn{flex:1 1 auto;padding:0 12px}
 dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:92dvh}
 .slots>li{grid-template-columns:60px minmax(0,1fr);gap:10px}.slots time{font-size:24px}}
@@ -289,6 +302,9 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;m
       <input type="radio" name="st" id="st-noshow" value="noshow"><label for="st-noshow" data-t="st_noshow">No-show</label>
       <input type="radio" name="st" id="st-cancelled" value="cancelled"><label for="st-cancelled" data-t="st_cancelled">Cancelled</label>
     </div></fieldset>
+    <div class="f" id="apRemF" hidden><label for="apRem" data-t="remField">Reminder</label><select id="apRem"></select>
+      <div id="apRemBox" hidden><ul class="rtimes" id="apRemList"></ul><div class="radd"><label for="apRemN" class="sr" data-t="remAmount">How long before</label><input id="apRemN" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="30"><select id="apRemU" data-ta="remUnit" aria-label="Unit"></select><button type="button" class="btn sm" id="apRemAdd" data-t="remAdd">Add</button></div></div>
+      <p class="hint" id="apRemHint" hidden></p></div>
     <div class="f"><label for="apNote" data-t="visitNotes">Notes for this visit</label><textarea id="apNote" rows="3" data-tp="visitPh" placeholder="What was done, what to remember next time"></textarea></div>
     <p class="err" id="apErr" hidden></p>
     <div class="foot"><button type="button" class="btn red l" id="apDel">Delete</button><button type="button" class="btn" data-close data-t="cancel">Cancel</button><button type="submit" class="btn pri" id="apSave" data-t="save">Save</button></div>
@@ -325,6 +341,20 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;m
     </div></fieldset>
     <p class="err" id="seErr" hidden></p>
     <div class="foot"><button type="button" class="btn" data-close data-t="cancel">Cancel</button><button type="submit" class="btn pri" data-t="saveSettings">Save settings</button></div>
+    <div class="sect" id="seRem">
+      <h3 data-t="remH">Phone reminders</h3>
+      <p id="remState" class="remst"></p>
+      <p class="err" id="remErr" hidden></p>
+      <div class="btnrow" id="remBtns" hidden></div>
+      <div id="remPrefs" hidden>
+        <label class="chk"><input type="checkbox" id="remAll"><span data-t="remAll">Remind me about every appointment</span></label>
+        <p class="hint gap" data-t="remAllHint">When this is off, you choose reminders in each appointment.</p>
+        <span class="lab" data-t="remTimesH">Usual reminder times</span>
+        <ul class="rtimes" id="seRemList"></ul>
+        <div class="radd"><label for="seRemN" class="sr" data-t="remAmount">How long before</label><input id="seRemN" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="30"><select id="seRemU" data-ta="remUnit" aria-label="Unit"></select><button type="button" class="btn sm" id="seRemAdd" data-t="remAdd">Add</button></div>
+      </div>
+      <p class="muted" id="remPriv" style="margin-top:12px" hidden data-t="remPrivacy"></p>
+    </div>
     <div class="sect" id="seData">
       <h3 data-t="yourData">Your data</h3>
       <p id="seWhere"></p>
@@ -376,6 +406,11 @@ let view='cal',sel=today(),vm=sel.slice(0,7),cid=null,q='',sortBy='name',showDet
 const standalone=!(window.claude&&typeof window.claude.use==='function'),DAY=864e5;
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isHome=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const PUSH_URL='https://ocfupinzqnqrplcrsgkh.supabase.co/functions/v1/client-book-push',VAPID='BHgBNEIpM058R1wQSovUFmKKWKUPQUvqbg2klDIq3LqYfkyJNV_exK8oBCo-rFzexSn23j4rS-8RP5x8Zp6FJoc',HOME_URL='https://harrylem.github.io/client_book_calendar/',PK='clientbook.push',REM_DEF=[1440,60];
+const webOrigin=()=>/^https?:$/.test(location.protocol)&&window.isSecureContext;
+const canPush=()=>standalone&&webOrigin()&&!(isIOS&&!isHome)&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let pdev=(()=>{try{const v=JSON.parse(localStorage.getItem(PK)||'null');return v&&v.id&&v.secret?v:null}catch(e){return null}})();
+let remBusy=false,remErr='',syncT=null,syncing=false,again=false,repaired=false;
 let persistAsked=false,storageKept=false;
 let ed=null,stTouched=false,delArm=false,busy=false,undoFn=null,tT=null;
 const dA=byId('dlgAppt'),dC=byId('dlgClient'),dS=byId('dlgSet');
@@ -444,7 +479,30 @@ errDay:'The day has to end at least one time slot after it starts.',settingsSave
 csvHead:()=>['Number','Name','Phone','Email','Visits','Last visit','Days since last visit','Usually every (days)','Next appointment','Notes'],
 savedDl:'Saved to your downloads.',dlFail:"The download didn't go through. Try Copy backup instead.",dlCancel:'Download cancelled.',hostNo:"This app can't save files. Open the page in a browser to download.",
 lastBackup:(d,n)=>`Last backup: ${d} (${n===0?'today':n===1?'yesterday':`${n} days ago`}).`,noBackupYet:'No backup made yet.',copied:'Backup copied. Paste it into an email or note to yourself.',copyFail:"Couldn't copy here. Try Download backup.",
-notBackup:"That doesn't look like a Client book backup.",restoringC:n=>`Restoring… ${n} clients`,restoringA:n=>`Restoring… ${n} appointments`,restored:(c,a)=>`Restored ${c} clients and ${a} appointments.`,undo:'Undo'
+notBackup:"That doesn't look like a Client book backup.",restoringC:n=>`Restoring… ${n} clients`,restoringA:n=>`Restoring… ${n} appointments`,restored:(c,a)=>`Restored ${c} clients and ${a} appointments.`,undo:'Undo',
+remH:'Phone reminders',remAll:'Remind me about every appointment',remAllHint:'When this is off, you choose reminders in each appointment.',remTimesH:'Usual reminder times',
+remAmount:'How long before',remUnit:'Unit',uMin:'minutes before',uHour:'hours before',uDay:'days before',remAdd:'Add',remDel:t=>`Remove ${t}`,
+remAtStart:'at the start time',remBefore:(n,u)=>`${n} ${u==='d'?PL(n,'day','days'):u==='h'?PL(n,'hour','hours'):PL(n,'minute','minutes')} before`,remNone:'none',
+remTimesEmpty:'No times yet. Add one below.',remBad:'Type a number, up to 30 days.',remMax:'Up to 6 reminder times.',
+remField:'Reminder',remAuto:s=>`As in Settings: ${s}`,remUsual:s=>`Usual times: ${s}`,remOffOpt:'No reminder for this visit',remCustom:'Choose times for this visit…',
+remOnlyBooked:"Reminders come only for booked visits that haven't started yet.",
+remOffState:'Reminders are off on this device.',remOnN:n=>n?`Reminders are on for this device: ${n} coming up.`:'Reminders are on for this device. None are coming up yet.',
+remOnErr:"Reminders are on, but your latest changes haven't reached the reminder service yet. They will once you're online.",
+remNoHere:"Reminders don't work on this page. They work in Client book opened from its link and added to a phone's Home Screen.",
+remUseLink:u=>`Reminders don't work when Client book is opened as a file. On your phone, open ${u}, add it to the Home Screen and turn them on there.`,
+remIosHome:'On iPhone, reminders work only in the Home Screen app. Tap Share, then Add to Home Screen, and open Client book from that icon.',
+remIosOld:'Reminders need iOS 16.4 or newer. Update the iPhone in Settings → General → Software Update.',
+remNoBrowser:"This browser can't show reminders. Try Chrome, Edge, Firefox or Safari.",
+remDenied:"Notifications are blocked for this page. Allow them in the browser's site settings, then try again.",
+remDeniedIos:'Notifications are blocked for Client book. Allow them in the iPhone Settings → Notifications → Client book, then try again.',
+remNotAllowed:"Reminders weren't turned on. Tap the button again and choose Allow.",
+remFail:"Couldn't reach the reminder service. Check the internet connection and try again.",
+remGone:"This device's reminder sign-up has expired. Turn reminders on again.",
+remTurnOn:'Turn on reminders',remTest:'Send a test',remTurnOff:'Turn off on this device',remWait:'One moment…',
+remOnToast:'Reminders are on for this device.',remOffToast:'Reminders are off for this device.',remTestSent:'Test sent. It should pop up in a few seconds.',
+remTestTitle:'Client book',remTestBody:'Reminders work. Your appointment reminders will look like this.',
+remPrivacy:"To send reminders while Client book is closed, a small online reminder service keeps each upcoming reminder's time, client name and number until it is sent. Phone numbers, emails and notes stay on this device.",
+remNow:r=>`Starting now · ${r}`,remIn:(d,r)=>`In ${d} · ${r}`,remTomorrow:r=>`Tomorrow · ${r}`,remOnDay:(d,r,s)=>`${d} · ${r} (in ${s})`
 },el:{
 title:'Ατζέντα πελατών',brand:'Ατζέντα πελατών',sections:'Ενότητες',tabCal:'Ημερολόγιο',tabCli:'Πελάτες',newAppt:'Νέο ραντεβού',newClient:'Νέος πελάτης',settings:'Ρυθμίσεις',language:'Γλώσσα',
 prevMonth:'Προηγούμενος μήνας',nextMonth:'Επόμενος μήνας',prevDay:'Προηγούμενη μέρα',nextDay:'Επόμενη μέρα',close:'Κλείσιμο',keyUp:'επόμενα',keyPast:'παλιά',today:'Σήμερα',today_l:'σήμερα',yesterday:'χθες',tomorrow:'αύριο',
@@ -484,7 +542,30 @@ errDay:'Η λήξη πρέπει να είναι τουλάχιστον μία �
 csvHead:()=>['Αριθμός','Ονοματεπώνυμο','Τηλέφωνο','Email','Επισκέψεις','Τελευταία επίσκεψη','Μέρες από την τελευταία επίσκεψη','Συνήθως κάθε (μέρες)','Επόμενο ραντεβού','Σημειώσεις'],
 savedDl:'Αποθηκεύτηκε στις Λήψεις.',dlFail:'Η λήψη δεν ολοκληρώθηκε. Δοκιμάστε «Αντιγραφή ως κείμενο».',dlCancel:'Η λήψη ακυρώθηκε.',hostNo:'Αυτή η εφαρμογή δεν μπορεί να αποθηκεύσει αρχεία. Ανοίξτε τη σελίδα σε browser για λήψη.',
 lastBackup:(d,n)=>`Τελευταίο αντίγραφο: ${d} (${n===0?'σήμερα':n===1?'χθες':`πριν από ${n} μέρες`}).`,noBackupYet:'Δεν έχει γίνει ακόμα αντίγραφο ασφαλείας.',copied:'Το αντίγραφο αντιγράφηκε. Επικολλήστε το σε ένα email ή σημείωμα προς τον εαυτό σας.',copyFail:'Η αντιγραφή δεν έγινε εδώ. Δοκιμάστε «Λήψη αντιγράφου ασφαλείας».',
-notBackup:'Αυτό δεν μοιάζει με αντίγραφο ασφαλείας της ατζέντας.',restoringC:n=>`Επαναφορά… ${n} πελάτες`,restoringA:n=>`Επαναφορά… ${n} ραντεβού`,restored:(c,a)=>`Επανήλθαν ${c} πελάτες και ${a} ραντεβού.`,undo:'Αναίρεση'
+notBackup:'Αυτό δεν μοιάζει με αντίγραφο ασφαλείας της ατζέντας.',restoringC:n=>`Επαναφορά… ${n} πελάτες`,restoringA:n=>`Επαναφορά… ${n} ραντεβού`,restored:(c,a)=>`Επανήλθαν ${c} πελάτες και ${a} ραντεβού.`,undo:'Αναίρεση',
+remH:'Υπενθυμίσεις στο κινητό',remAll:'Υπενθύμιση για κάθε ραντεβού',remAllHint:'Όταν είναι κλειστό, επιλέγετε υπενθυμίσεις μέσα σε κάθε ραντεβού.',remTimesH:'Συνήθεις υπενθυμίσεις',
+remAmount:'Πόση ώρα πριν',remUnit:'Μονάδα',uMin:'λεπτά πριν',uHour:'ώρες πριν',uDay:'μέρες πριν',remAdd:'Προσθήκη',remDel:t=>`Αφαίρεση: ${t}`,
+remAtStart:'την ώρα του ραντεβού',remBefore:(n,u)=>`${n} ${u==='d'?PL(n,'μέρα','μέρες'):u==='h'?PL(n,'ώρα','ώρες'):PL(n,'λεπτό','λεπτά')} πριν`,remNone:'καμία',
+remTimesEmpty:'Δεν υπάρχει καμία ακόμα. Προσθέστε μία παρακάτω.',remBad:'Γράψτε έναν αριθμό, έως 30 μέρες.',remMax:'Έως 6 υπενθυμίσεις.',
+remField:'Υπενθύμιση',remAuto:s=>`Όπως στις Ρυθμίσεις: ${s}`,remUsual:s=>`Οι συνήθεις: ${s}`,remOffOpt:'Χωρίς υπενθύμιση για αυτό το ραντεβού',remCustom:'Άλλες ώρες για αυτό το ραντεβού…',
+remOnlyBooked:'Υπενθυμίσεις έρχονται μόνο για κλεισμένα ραντεβού που δεν έχουν αρχίσει ακόμα.',
+remOffState:'Οι υπενθυμίσεις είναι κλειστές σε αυτή τη συσκευή.',remOnN:n=>n?`Οι υπενθυμίσεις είναι ανοιχτές σε αυτή τη συσκευή: ${n} ${PL(n,'επόμενη','επόμενες')}.`:'Οι υπενθυμίσεις είναι ανοιχτές σε αυτή τη συσκευή. Δεν υπάρχει καμία ακόμα.',
+remOnErr:'Οι υπενθυμίσεις είναι ανοιχτές, αλλά οι τελευταίες αλλαγές δεν έχουν φτάσει ακόμα στην υπηρεσία υπενθυμίσεων. Θα φτάσουν μόλις συνδεθείτε στο internet.',
+remNoHere:'Οι υπενθυμίσεις δεν λειτουργούν σε αυτή τη σελίδα. Λειτουργούν στην εφαρμογή που ανοίγει από τον σύνδεσμο και προστίθεται στην οθόνη Αφετηρίας του κινητού.',
+remUseLink:u=>`Οι υπενθυμίσεις δεν λειτουργούν όταν η ατζέντα ανοίγει ως αρχείο. Στο κινητό, ανοίξτε το ${u}, προσθέστε το στην οθόνη Αφετηρίας και ενεργοποιήστε τες από εκεί.`,
+remIosHome:'Στο iPhone, οι υπενθυμίσεις λειτουργούν μόνο από την οθόνη Αφετηρίας. Πατήστε «Κοινοποίηση», μετά «Προσθήκη στην οθόνη Αφετηρίας», και ανοίξτε την ατζέντα από εκείνο το εικονίδιο.',
+remIosOld:'Οι υπενθυμίσεις χρειάζονται iOS 16.4 ή νεότερο. Ενημερώστε το iPhone από Ρυθμίσεις → Γενικά → Αναβάθμιση λογισμικού.',
+remNoBrowser:'Αυτός ο browser δεν μπορεί να δείξει υπενθυμίσεις. Δοκιμάστε Chrome, Edge, Firefox ή Safari.',
+remDenied:'Οι ειδοποιήσεις είναι μπλοκαρισμένες για αυτή τη σελίδα. Επιτρέψτε τες από τις ρυθμίσεις ιστότοπου του browser και δοκιμάστε ξανά.',
+remDeniedIos:'Οι ειδοποιήσεις είναι μπλοκαρισμένες για την ατζέντα. Επιτρέψτε τες από Ρυθμίσεις → Γνωστοποιήσεις → Client book στο iPhone και δοκιμάστε ξανά.',
+remNotAllowed:'Οι υπενθυμίσεις δεν ενεργοποιήθηκαν. Πατήστε ξανά το κουμπί και επιλέξτε «Να επιτρέπεται».',
+remFail:'Η υπηρεσία υπενθυμίσεων δεν απάντησε. Ελέγξτε τη σύνδεση στο internet και δοκιμάστε ξανά.',
+remGone:'Η εγγραφή αυτής της συσκευής για υπενθυμίσεις έληξε. Ενεργοποιήστε τες ξανά.',
+remTurnOn:'Ενεργοποίηση υπενθυμίσεων',remTest:'Δοκιμαστική υπενθύμιση',remTurnOff:'Απενεργοποίηση σε αυτή τη συσκευή',remWait:'Μια στιγμή…',
+remOnToast:'Οι υπενθυμίσεις ενεργοποιήθηκαν σε αυτή τη συσκευή.',remOffToast:'Οι υπενθυμίσεις απενεργοποιήθηκαν σε αυτή τη συσκευή.',remTestSent:'Η δοκιμή στάλθηκε. Θα εμφανιστεί σε λίγα δευτερόλεπτα.',
+remTestTitle:'Ατζέντα πελατών',remTestBody:'Οι υπενθυμίσεις λειτουργούν. Έτσι θα φαίνονται οι υπενθυμίσεις των ραντεβού σας.',
+remPrivacy:'Για να έρχονται υπενθυμίσεις ενώ η ατζέντα είναι κλειστή, μια μικρή online υπηρεσία κρατά για κάθε επόμενη υπενθύμιση την ώρα, το όνομα και τον αριθμό του πελάτη, μέχρι να σταλεί. Τηλέφωνα, email και σημειώσεις μένουν σε αυτή τη συσκευή.',
+remNow:r=>`Ξεκινά τώρα · ${r}`,remIn:(d,r)=>`Σε ${d} · ${r}`,remTomorrow:r=>`Αύριο · ${r}`,remOnDay:(d,r,s)=>`${d} · ${r} (σε ${s})`
 }};
 function tx(k,...a){const D_=I[lang]||I.en,v=k in D_?D_[k]:I.en[k];if(v===undefined){console.error('i18n missing: '+k);return k}return typeof v==='function'?v(...a):v}
 function applyLang(){document.documentElement.lang=lang;document.title=tx('title');
@@ -555,7 +636,7 @@ async function moveLocal(){const p=lsLoad();if(!p)return;const map={};let moved=
   putBook();try{localStorage.removeItem(LS)}catch(e){}leftover=null;render();toast(tx('moved',moved,ma))}
 
 /* ---------- drawing ---------- */
-function render(){const a=document.activeElement,keep=a&&a.id&&byId('viewCal').parentNode.contains(a)?{id:a.id,v:'value' in a?a.value:null,s:a.selectionStart,e:a.selectionEnd}:null;
+function render(){remSoon();const a=document.activeElement,keep=a&&a.id&&byId('viewCal').parentNode.contains(a)?{id:a.id,v:'value' in a?a.value:null,s:a.selectionStart,e:a.selectionEnd}:null;
   byId('todayLine').textContent=fLong(new Date());
   byId('tabCal').setAttribute('aria-selected',view==='cal');byId('tabCli').setAttribute('aria-selected',view==='cli');
   byId('viewCal').hidden=view!=='cal';byId('viewCli').hidden=view!=='cli';
@@ -656,7 +737,7 @@ function openAppt(o){const s=st();
   stTouched=!ed.isNew;delArm=false;busy=false;
   byId('apTitle').textContent=ed.isNew?tx('newAppt'):tx('apEdit');byId('apDate').value=ed.date;byId('apNote').value=ed.note||'';byId('apQ').value='';
   byId('apDel').hidden=ed.isNew;byId('apDel').textContent=tx('del');byId('apErr').hidden=true;
-  fillWho();fillTimes();setStatus(ed.status);warn();dA.showModal();if(!ed.clientId&&!ed.newName)byId('apQ').focus()}
+  remInit();fillWho();fillTimes();setStatus(ed.status);warn();fillRem();dA.showModal();if(!ed.clientId&&!ed.newName)byId('apQ').focus()}
 function fillWho(){const c=st().clients[ed.clientId],has=!!(c||ed.newName);byId('apChip').hidden=!has;byId('apQwrap').hidden=has;
   if(has){byId('apChipId').textContent=c?fid(c.no):fid(guessNo());byId('apChipName').textContent=c?c.name:ed.newName;byId('apChipNote').textContent=c?'':tx('newClientNote')}else sug();lastInfo()}
 function lastInfo(){const el=byId('apLast'),c=st().clients[ed.clientId];if(!c||!DATE.test(ed.date)){el.hidden=true;return}
@@ -679,7 +760,7 @@ function warn(){const s=cfg(),a=mins(ed.start),b=a+(+ed.mins||s.slot),msgs=[];
   const clash=ed.status==='cancelled'?[]:apptsOn(ed.date).filter(x=>x.id!==ed.id&&x.status!=='cancelled'&&mins(x.start)<b&&a<mins(x.start)+len(x));
   if(clash.length)msgs.push(tx('overlap',clash.map(x=>tx('at',cname(x.clientId),x.start)).join(tx('and'))));
   if(DATE.test(ed.date)){const d=pd(ed.date);if(!s.days.includes(d.getDay()))msgs.push(tx('notWorkDay',fWd(d)));else if(a<mins(s.start)||b>mins(s.end))msgs.push(tx('outside',s.start,s.end))}
-  byId('apWarn').textContent=msgs.join(' ');byId('apWarn').hidden=!msgs.length}
+  byId('apWarn').textContent=msgs.join(' ');byId('apWarn').hidden=!msgs.length;remHint()}
 function showErr(id,m){const e=byId(id);e.textContent=m;e.hidden=!m}
 
 byId('apQ').addEventListener('input',sug);
@@ -703,7 +784,7 @@ byId('apForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)re
   if(!(+ed.mins>0)||mins(ed.start)+(+ed.mins)>1440||mins(byId('apEnd').value||'00:00')<=mins(ed.start)){showErr('apErr',tx('errEnd'));return}
   busy=true;let clientId=ed.clientId,made=null;
   if(!clientId){made=await createClient({name:ed.newName});clientId=made.id}
-  const now=new Date().toISOString(),a={id:ed.id||'a'+rid(),clientId,date:ed.date,start:ed.start,mins:+ed.mins||cfg().slot,status:ed.status,note:byId('apNote').value.trim(),createdAt:ed.createdAt||now,updatedAt:now};
+  const now=new Date().toISOString(),a={id:ed.id||'a'+rid(),clientId,date:ed.date,start:ed.start,mins:+ed.mins||cfg().slot,status:ed.status,note:byId('apNote').value.trim(),...remPart(),createdAt:ed.createdAt||now,updatedAt:now};
   putAppt(a);busy=false;dA.close();sel=a.date;vm=a.date.slice(0,7);render();
   toast(ed.isNew?(made?tx('addedAs',made.name,fid(made.no))+' ':'')+tx(a.status==='booked'?'toastBooked':'toastAdded',cname(clientId),fShort(a.date),a.start):tx('apptSaved'))});
 
@@ -740,7 +821,7 @@ function whereText(){if(D)return tx('where_demo');if(mode==='db')return tx('wher
   if(standalone)return tx('where_sa')+(storageKept?' '+tx('where_kept'):'');return tx('where_local')}
 function openSettings(){const s=cfg();byId('seStart').value=s.start;byId('seEnd').value=s.end;const sl=byId('seSlot'),opts=[15,20,30,45,60,90,120];if(!opts.includes(s.slot))opts.push(s.slot);sl.innerHTML=opts.sort((a,b)=>a-b).map(m=>`<option value="${m}">${esc(dur(m))}</option>`).join('');sl.value=String(s.slot);
   $$('#seDays input').forEach(i=>i.checked=s.days.includes(+i.value));byId('seWhere').textContent=whereText();fillLast();byId('seDl').hidden=byId('seCsv').hidden=!dl&&!standalone;showErr('seErr','');
-  byId('seData').querySelectorAll('button,input,textarea').forEach(x=>x.disabled=!!D);dS.showModal()}
+  byId('seData').querySelectorAll('button,input,textarea').forEach(x=>x.disabled=!!D);remErr='';renderRem();dS.showModal()}
 byId('seForm').addEventListener('submit',e=>{e.preventDefault();const s=byId('seStart').value,en=byId('seEnd').value,sl=+byId('seSlot').value,days=$$('#seDays input:checked').map(i=>+i.value);
   if(!TIME.test(s)||!TIME.test(en)||mins(en)-mins(s)<sl){showErr('seErr',tx('errDay'));return}
   st().book={...st().book,start:s,end:en,slot:sl,days};putBook();dS.close();render();toast(tx('settingsSaved'))});
@@ -766,10 +847,102 @@ async function restore(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
     const v={id,no,name:String(c.name).slice(0,200),phone:String(c.phone||'').slice(0,80),email:String(c.email||'').slice(0,200),
       notes:Array.isArray(c.notes)?c.notes.filter(n=>n&&typeof n.text==='string').map(n=>({id:String(n.id||rid()),at:String(n.at||new Date().toISOString()),text:n.text})):[],createdAt:String(c.createdAt||'')};
     R.clients[id]=v;if(live)await persist('c',id,v);nc++;top=Math.max(top,no);if(live&&nc%25===0)toast(tx('restoringC',nc))}
-  for(const a of o.appts){if(!okAppt(a))continue;const id=String(a.id||'a'+rid()),v={id,clientId:a.clientId,date:a.date,start:a.start,mins:+a.mins||cfg().slot,status:STATUS[a.status]?a.status:'booked',note:String(a.note||''),createdAt:String(a.createdAt||''),updatedAt:String(a.updatedAt||'')};
+  for(const a of o.appts){if(!okAppt(a))continue;const id=String(a.id||'a'+rid()),v={id,clientId:a.clientId,date:a.date,start:a.start,mins:+a.mins||cfg().slot,status:STATUS[a.status]?a.status:'booked',note:String(a.note||''),...remSafe(a.rem),createdAt:String(a.createdAt||''),updatedAt:String(a.updatedAt||'')};
     R.appts[id]=v;if(live)await persist('a',id,v);na++;if(live&&na%25===0)toast(tx('restoringA',na))}
-  const b=o.book||{};R.book={...R.book,...(TIME.test(b.start)&&TIME.test(b.end)?{start:b.start,end:b.end}:{}),...(+b.slot>0?{slot:+b.slot}:{}),...(Array.isArray(b.days)?{days:b.days.map(Number)}:{}),lastNo:Math.max(+R.book.lastNo||0,+b.lastNo||0,top)};
+  const b=o.book||{};R.book={...R.book,...(TIME.test(b.start)&&TIME.test(b.end)?{start:b.start,end:b.end}:{}),...(+b.slot>0?{slot:+b.slot}:{}),...(Array.isArray(b.days)?{days:b.days.map(Number)}:{}),...(b.rem&&typeof b.rem==='object'?{rem:{all:b.rem.all!==false,times:Array.isArray(b.rem.times)?cleanTimes(b.rem.times):REM_DEF}}:{}),lastNo:Math.max(+R.book.lastNo||0,+b.lastNo||0,top)};
   if(live)await persist('b',null,R.book);else persist('b',null,R.book);render();toast(tx('restored',nc,na))}
+
+/* ---------- phone reminders ---------- */
+const savePdev=()=>{try{pdev?localStorage.setItem(PK,JSON.stringify(pdev)):localStorage.removeItem(PK)}catch(e){}};
+const cleanTimes=a=>[...new Set((Array.isArray(a)?a:[]).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=43200).map(Math.round))].sort((x,y)=>y-x).slice(0,6);
+const remCfg=()=>{const r=(st().book||{}).rem||{};return{all:r.all!==false,times:Array.isArray(r.times)?cleanTimes(r.times):REM_DEF}};
+const remFor=a=>{const r=a.rem,c=remCfg();if(r==='off')return[];if(r==='on')return c.times;if(Array.isArray(r))return cleanTimes(r);return c.all?c.times:[]};
+const remLabel=m=>m===0?tx('remAtStart'):m%1440===0?tx('remBefore',m/1440,'d'):m%60===0?tx('remBefore',m/60,'h'):tx('remBefore',m,'m');
+const remText=l=>l.length?l.map(remLabel).join(', '):tx('remNone');
+const remSafe=r=>r==='on'||r==='off'?{rem:r}:Array.isArray(r)?{rem:cleanTimes(r)}:{};
+const hashS=x=>{let h=2166136261;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+x.length};
+const keyBytes=k=>{k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';return Uint8Array.from(atob(k),c=>c.charCodeAt(0))};
+function remSoon(){clearTimeout(syncT);syncT=setTimeout(()=>remSync(false),1500)}
+function swReady(ms=10000){if(!('serviceWorker' in navigator))return Promise.resolve(null);return Promise.race([navigator.serviceWorker.ready,sleep(ms).then(()=>null)])}
+async function api(body){const r=await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(j.error||'HTTP '+r.status);e.status=r.status;throw e}return j}
+function remBody(m,s,date,range){if(m===0)return tx('remNow',range);const g=dd(ymd(new Date(s)),date);
+  if(g<=0)return tx('remIn',dur(m),range);if(g===1)return tx('remTomorrow',range);return tx('remOnDay',fShort(date),range,span(g))}
+function remItems(){const now=Date.now(),end=now+120*DAY,out=[];
+  for(const a of Object.values(R.appts)){if(a.status!=='booked'||!DATE.test(a.date)||!TIME.test(a.start))continue;
+    const[y,mo,da]=a.date.split('-').map(Number),m0=mins(a.start),at=new Date(y,mo-1,da,Math.floor(m0/60),m0%60).getTime();if(at<=now||at>end)continue;
+    const c=R.clients[a.clientId],title=c?`${c.name} · ${fid(c.no)}`:tx('unknown'),range=`${a.start}–${hm(m0+len(a))}`;
+    for(const m of remFor(a)){const s=at-m*60000;if(s<=now)continue;
+      out.push({at:new Date(s).toISOString(),appt:new Date(at).toISOString(),title,body:remBody(m,s,a.date,range),tag:`${a.id}-${m}`,url:`./?day=${a.date}`,day:a.date})}}
+  return out.sort((x,y)=>x.at.localeCompare(y.at)||x.tag.localeCompare(y.tag)).slice(0,1500)}
+async function remSync(force){if(!pdev||D||!loaded||!canPush())return;if(syncing){again=true;return}syncing=true;
+  try{const items=remItems(),h=hashS(JSON.stringify(items)+'|'+pdev.ep);
+    if(!force&&h===pdev.hash&&Date.now()-(pdev.at||0)<6*3600e3)return;
+    const r=await api({action:'sync',id:pdev.id,secret:pdev.secret,items});
+    if(pdev){pdev={...pdev,hash:h,at:Date.now(),n:+r.count||0,err:''};savePdev()}}
+  catch(e){if(!pdev)return;if((e.status===401||e.status===404)&&!repaired){repaired=true;pdev={...pdev,hash:''};savePdev();setTimeout(remRepair,0)}else{pdev={...pdev,err:'net'};savePdev()}}
+  finally{syncing=false;if(dS.open)renderRem();if(again){again=false;remSoon()}}}
+async function remRegister(sub){const j=sub.toJSON(),old=pdev;
+  const r=await api({action:'register',id:old&&old.id,secret:old&&old.secret,sub:{endpoint:j.endpoint,keys:j.keys}});
+  pdev={id:r.id,secret:r.secret,ep:j.endpoint,hash:'',at:0,n:0,err:''};savePdev();await remSync(true)}
+async function remRepair(){try{const reg=await swReady(5000),sub=reg&&await reg.pushManager.getSubscription();if(!sub){pdev=null;savePdev()}else await remRegister(sub)}catch(e){}
+  if(dS.open)renderRem()}
+async function remCheck(){if(!pdev||!canPush())return;try{const reg=await swReady(8000);if(!reg)return;const sub=await reg.pushManager.getSubscription();
+  if(!sub||Notification.permission==='denied'){const d=pdev;pdev=null;savePdev();api({action:'unregister',id:d.id,secret:d.secret}).catch(()=>{});if(dS.open)renderRem();return}
+  if(sub.endpoint!==pdev.ep)await remRegister(sub)}catch(e){}}
+async function remOn(){if(remBusy||!canPush())return;remErr='';let perm='default';
+  try{perm=Notification.permission==='granted'?'granted':await Notification.requestPermission()}catch(e){}
+  if(perm!=='granted'){remErr=perm==='denied'?(isIOS?'remDeniedIos':'remDenied'):'remNotAllowed';renderRem();return}
+  remBusy=true;renderRem();
+  try{const reg=await swReady();if(!reg)throw new Error('no service worker');
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(VAPID)});
+    await remRegister(sub);toast(tx('remOnToast'))}
+  catch(e){remErr='remFail'}
+  finally{remBusy=false;renderRem()}}
+async function remOff(){if(!pdev)return;const d=pdev;remBusy=true;renderRem();
+  try{const reg=await swReady(3000),sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+  try{await api({action:'unregister',id:d.id,secret:d.secret})}catch(e){}
+  pdev=null;savePdev();remBusy=false;remErr='';renderRem();toast(tx('remOffToast'))}
+async function remTest(){if(!pdev)return;remBusy=true;remErr='';renderRem();
+  try{await remSync(true);await api({action:'test',id:pdev.id,secret:pdev.secret,title:tx('remTestTitle'),body:tx('remTestBody')});toast(tx('remTestSent'))}
+  catch(e){if(e.status===410){pdev=null;savePdev();remErr='remGone'}else remErr='remFail'}
+  finally{remBusy=false;renderRem()}}
+function setRemCfg(c){st().book={...st().book,rem:{all:!!c.all,times:cleanTimes(c.times)}};putBook();renderRem();render();toast(tx('saved'))}
+function timesHTML(l,who){return l.length?l.map((m,i)=>`<li>${esc(remLabel(m))}<button type="button" data-rdel="${i}" data-rwho="${who}" aria-label="${esc(tx('remDel',remLabel(m)))}">×</button></li>`).join(''):`<li class="none">${esc(tx('remTimesEmpty'))}</li>`}
+function fillUnits(id){const s=byId(id),v=s.value||'1';s.innerHTML=[[1,'uMin'],[60,'uHour'],[1440,'uDay']].map(([u,k])=>`<option value="${u}">${esc(tx(k))}</option>`).join('');s.value=v}
+function renderRem(){if(!byId('seRem'))return;const c=remCfg(),ok=canPush(),B=(k,a,pri)=>`<button type="button" class="btn${pri?' pri':''}" data-rem="${a}"${remBusy?' disabled':''}>${esc(tx(remBusy&&pri?'remWait':k))}</button>`;let s='',b='';
+  if(!standalone)s=tx('remNoHere');
+  else if(!webOrigin())s=tx('remUseLink',HOME_URL.replace(/^https:\/\//,'').replace(/\/$/,''));
+  else if(isIOS&&!isHome)s=tx('remIosHome');
+  else if(!ok)s=tx(isIOS?'remIosOld':'remNoBrowser');
+  else if(pdev){s=pdev.err==='net'?tx('remOnErr'):tx('remOnN',pdev.n||0);b=B('remTest','test',0)+B('remTurnOff','off',0)}
+  else{s=Notification.permission==='denied'?tx(isIOS?'remDeniedIos':'remDenied'):tx('remOffState');b=B('remTurnOn','on',1)}
+  byId('remState').textContent=s;const bt=byId('remBtns');bt.innerHTML=b;bt.hidden=!b;
+  const er=byId('remErr');er.textContent=remErr?tx(remErr):'';er.hidden=!remErr;
+  byId('remPrefs').hidden=byId('remPriv').hidden=!ok;byId('remAll').checked=c.all;byId('seRemList').innerHTML=timesHTML(c.times,'se');fillUnits('seRemU')}
+const remShown=()=>!!pdev&&canPush();
+function remInit(){const c=remCfg(),r=ed.rem;ed.remList=Array.isArray(r)?cleanTimes(r):[...c.times];
+  ed.remSel=Array.isArray(r)?'custom':r==='on'?(c.all?'auto':'on'):r==='off'?(c.all?'off':'auto'):'auto'}
+function fillRem(){const f=byId('apRemF'),on=remShown();f.hidden=!on;if(!on)return;const c=remCfg(),sum=remText(c.times);
+  const opts=[['auto',tx('remAuto',c.all?sum:tx('remNone'))],c.all?['off',tx('remOffOpt')]:['on',tx('remUsual',sum)],['custom',tx('remCustom')]],s=byId('apRem');
+  s.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');if(!opts.some(o=>o[0]===ed.remSel))ed.remSel='auto';s.value=ed.remSel;
+  byId('apRemBox').hidden=ed.remSel!=='custom';byId('apRemList').innerHTML=timesHTML(ed.remList,'ap');fillUnits('apRemU');remHint()}
+function remHint(){const h=byId('apRemHint');if(!h||!ed||!ed.remList)return;h.textContent=remShown()&&(ed.status!=='booked'||started(ed))?tx('remOnlyBooked'):'';h.hidden=!h.textContent}
+function remPart(){if(!remShown())return remSafe(ed.rem);const v=ed.remSel;
+  if(v==='on'||v==='off')return{rem:v};if(v==='custom'){const l=cleanTimes(ed.remList);return{rem:l.length?l:'off'}}return{}}
+function addTime(pre,list){const n=byId(pre+'RemN'),raw=n.value.trim(),v=Math.round(+raw)*(+byId(pre+'RemU').value);
+  if(!raw||!Number.isFinite(v)||v<0||v>43200){toast(tx('remBad'));n.focus();return null}
+  if(list.includes(v)){n.value='';return null}if(list.length>=6){toast(tx('remMax'));return null}n.value='';return cleanTimes([...list,v])}
+byId('apRem').addEventListener('change',e=>{ed.remSel=e.target.value;if(ed.remSel==='custom'&&!ed.remList.length)ed.remList=[...remCfg().times];
+  byId('apRemBox').hidden=ed.remSel!=='custom';byId('apRemList').innerHTML=timesHTML(ed.remList,'ap')});
+byId('apRemAdd').addEventListener('click',()=>{const l=addTime('ap',ed.remList);if(l){ed.remList=l;byId('apRemList').innerHTML=timesHTML(l,'ap')}});
+byId('seRemAdd').addEventListener('click',()=>{const c=remCfg(),l=addTime('se',c.times);if(l)setRemCfg({...c,times:l})});
+['apRemN','seRemN'].forEach(i=>byId(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();byId(i.slice(0,2)+'RemAdd').click()}}));
+byId('remAll').addEventListener('change',e=>setRemCfg({...remCfg(),all:e.target.checked}));
+byId('remBtns').addEventListener('click',e=>{const b=e.target.closest('[data-rem]');if(!b||remBusy)return;const a=b.dataset.rem;if(a==='on')remOn();else if(a==='off')remOff();else if(a==='test')remTest()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;const i=+b.dataset.rdel;
+  if(b.dataset.rwho==='ap'){ed.remList=ed.remList.filter((_,j)=>j!==i);byId('apRemList').innerHTML=timesHTML(ed.remList,'ap')}
+  else{const c=remCfg();setRemCfg({...c,times:c.times.filter((_,j)=>j!==i)})}});
 
 /* ---------- toast ---------- */
 function toast(msg,undo){const t=byId('toast');t.innerHTML=`<span></span>${undo?`<button data-act="undo">${esc(tx('undo'))}</button>`:''}`;t.firstChild.textContent=msg;undoFn=undo||null;t.hidden=false;clearTimeout(tT);tT=setTimeout(hideToast,undo?8000:3500)}
@@ -819,7 +992,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data
 matchMedia('(max-width:899px)').addEventListener('change',()=>render());
 
 /* ---------- start ---------- */
+{const p=new URLSearchParams(location.search).get('day');if(p&&DATE.test(p)){view='cal';sel=p;vm=p.slice(0,7);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 applyLang();render();
+if(standalone&&webOrigin()&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>remCheck()).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open-day'&&DATE.test(d.day)){view='cal';pickDay(d.day)}})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){remCheck();remSoon()}});
+addEventListener('online',()=>remSoon());
 try{navigator.storage.persisted().then(p=>{storageKept=!!p}).catch(()=>{})}catch(e){}
 (async()=>{const C=window.claude;if(!C||typeof C.use!=='function'){goLocal('');return}
   let user=null,uid=null,canW=null;
